@@ -17,7 +17,6 @@
         .mono {
             font-family: 'JetBrains Mono', monospace;
         }
-        /* Pipeline node state animations */
         .pipe-node {
             transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
         }
@@ -52,6 +51,17 @@
         }
         .animate-fade-up {
             animation: fadeUp 0.25s ease-out forwards;
+        }
+        @media print {
+            header, nav, #interviewCategories, .no-print {
+                display: none !important;
+            }
+            body {
+                background: #ffffff !important;
+            }
+            #view-interview {
+                display: block !important;
+            }
         }
         ::-webkit-scrollbar {
             width: 6px;
@@ -88,7 +98,7 @@
             </div>
 
             <!-- Main Navigation Tabs -->
-            <nav class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200/80">
+            <nav class="flex flex-wrap items-center gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200/80">
                 <button onclick="switchTab('simulator')" id="tab-simulator" class="px-3.5 py-2 rounded-lg text-xs font-bold transition bg-white text-indigo-700 shadow-xs">
                     🚀 Simulateur Live
                 </button>
@@ -97,6 +107,12 @@
                 </button>
                 <button onclick="switchTab('pitfalls')" id="tab-pitfalls" class="px-3.5 py-2 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900">
                     ⚠️ Pièges &amp; Fixes
+                </button>
+                <button onclick="switchTab('interview')" id="tab-interview" class="px-3.5 py-2 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900">
+                    🎤 Prépa Entretien
+                </button>
+                <button onclick="switchTab('roadmap')" id="tab-roadmap" class="px-3.5 py-2 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900">
+                    🗺️ Roadmap Prod
                 </button>
             </nav>
         </div>
@@ -133,6 +149,9 @@
                 <button onclick="apiGetAllNotes()" class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-xs transition">
                     GET /api/notes
                 </button>
+                <button onclick="runStressTest()" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-xs transition">
+                    ⚡ Stress Test (50 req)
+                </button>
                 <button onclick="simulateValidationError()" class="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-semibold transition">
                     Tester 400 (@Valid)
                 </button>
@@ -145,7 +164,20 @@
             </div>
         </section>
 
-        <!-- Architecture Visual Pipeline (Interactive Flowchart) -->
+        <!-- Stress Test Benchmark Banner -->
+        <section id="stressBenchmarkBox" class="hidden bg-white rounded-2xl border border-emerald-200 p-4 shadow-xs animate-fade-up">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                    <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-900">Benchmark de Charge : 50 Requêtes GET /api/notes</h3>
+                </div>
+                <button onclick="document.getElementById('stressBenchmarkBox').classList.add('hidden')" class="text-xs text-slate-400 hover:text-slate-700">✕ Fermer</button>
+            </div>
+            <div id="stressBenchmarkContent" class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+            </div>
+        </section>
+
+        <!-- Architecture Visual Pipeline -->
         <section class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
                 <div>
@@ -161,7 +193,6 @@
 
             <!-- 6-Node Microservice Grid -->
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
-                <!-- Node 1: Angular -->
                 <div id="node-angular" onclick="openQuickTerm('angular')" class="pipe-node cursor-pointer bg-slate-50 border-2 border-slate-200 rounded-xl p-3">
                     <div class="flex items-center justify-between mb-1">
                         <span class="text-[10px] font-bold mono px-1.5 py-0.5 rounded bg-rose-100 text-rose-700">PORT 4200</span>
@@ -171,7 +202,6 @@
                     <p class="text-[11px] text-slate-500 mt-0.5 leading-snug"><span class="mono">HttpClient</span> + <span class="mono">Signals</span></p>
                 </div>
 
-                <!-- Node 2: Controller + CORS + @Valid -->
                 <div id="node-controller" onclick="openQuickTerm('controller')" class="pipe-node cursor-pointer bg-slate-50 border-2 border-slate-200 rounded-xl p-3">
                     <div class="flex items-center justify-between mb-1">
                         <span class="text-[10px] font-bold mono px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700">PORT 8082</span>
@@ -181,7 +211,6 @@
                     <p class="text-[11px] text-slate-500 mt-0.5 leading-snug"><span class="mono">CorsConfig</span> &amp; <span class="mono">@Valid</span></p>
                 </div>
 
-                <!-- Node 3: Service + Cache Annotations -->
                 <div id="node-service" onclick="openQuickTerm('service')" class="pipe-node cursor-pointer bg-slate-50 border-2 border-slate-200 rounded-xl p-3">
                     <div class="flex items-center justify-between mb-1">
                         <span class="text-[10px] font-bold mono px-1.5 py-0.5 rounded bg-sky-100 text-sky-700">@Service</span>
@@ -191,7 +220,6 @@
                     <p class="text-[11px] text-slate-500 mt-0.5 leading-snug"><span class="mono">@Cacheable</span> / <span class="mono">@CacheEvict</span></p>
                 </div>
 
-                <!-- Node 4: Redis Cache -->
                 <div id="node-redis" onclick="openQuickTerm('redis')" class="pipe-node cursor-pointer bg-slate-50 border-2 border-slate-200 rounded-xl p-3">
                     <div class="flex items-center justify-between mb-1">
                         <span class="text-[10px] font-bold mono px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">TTL 60s</span>
@@ -201,7 +229,6 @@
                     <p id="node-redis-sub" class="text-[11px] text-slate-500 mt-0.5 leading-snug"><span class="mono">CacheManager</span> + Fallback</p>
                 </div>
 
-                <!-- Node 5: Repository + Mapper + H2 -->
                 <div id="node-h2" onclick="openQuickTerm('h2')" class="pipe-node cursor-pointer bg-slate-50 border-2 border-slate-200 rounded-xl p-3">
                     <div class="flex items-center justify-between mb-1">
                         <span class="text-[10px] font-bold mono px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700">JPA / H2</span>
@@ -211,7 +238,6 @@
                     <p class="text-[11px] text-slate-500 mt-0.5 leading-snug"><span class="mono">UUID code</span> &amp; DTOs</p>
                 </div>
 
-                <!-- Node 6: GlobalExceptionHandler / HttpResponse -->
                 <div id="node-response" onclick="openQuickTerm('httpresponse')" class="pipe-node cursor-pointer bg-slate-50 border-2 border-slate-200 rounded-xl p-3">
                     <div class="flex items-center justify-between mb-1">
                         <span class="text-[10px] font-bold mono px-1.5 py-0.5 rounded bg-purple-100 text-purple-700">JSON</span>
@@ -222,23 +248,32 @@
                 </div>
             </div>
 
-            <!-- Contextual Explanation Strip for clicked node or last action -->
-            <div id="actionExplainBox" class="mt-3.5 bg-indigo-50/70 border border-indigo-200/80 rounded-xl p-3 flex items-start gap-3">
-                <div class="w-7 h-7 rounded-lg bg-indigo-600 text-white flex items-center justify-center font-bold text-xs shrink-0 mt-0.5">i</div>
-                <div class="text-xs text-slate-700 leading-relaxed">
-                    <strong id="actionExplainTitle" class="text-indigo-950 block mb-0.5">Conseil de test pour observer Redis :</strong>
-                    <span id="actionExplainText">Cliquez une 1ère fois sur <strong>GET /api/notes</strong> (vous verrez un <strong>CACHE MISS</strong> qui interroge H2), puis cliquez une 2ème fois immédiatement (vous verrez un <strong>CACHE HIT</strong> direct depuis Redis sans toucher H2 !). Essayez ensuite de <strong>Couper Redis</strong> pour voir le <strong>CacheErrorHandler</strong> basculer sans erreur sur H2.</span>
+            <!-- Contextual Explanation Strip -->
+            <div id="actionExplainBox" class="mt-3.5 bg-indigo-50/70 border border-indigo-200/80 rounded-xl p-3.5 flex flex-col gap-2.5">
+                <div class="flex items-start gap-3">
+                    <div class="w-7 h-7 rounded-lg bg-indigo-600 text-white flex items-center justify-center font-bold text-xs shrink-0 mt-0.5">i</div>
+                    <div class="text-xs text-slate-700 leading-relaxed">
+                        <strong id="actionExplainTitle" class="text-indigo-950 block mb-0.5">Conseil de test pour observer Redis :</strong>
+                        <span id="actionExplainText">Cliquez une 1ère fois sur <strong>GET /api/notes</strong> (vous verrez un <strong>CACHE MISS</strong> qui interroge H2), puis cliquez une 2ème fois immédiatement (vous verrez un <strong>CACHE HIT</strong> direct depuis Redis sans toucher H2 !). Essayez ensuite de <strong>Couper Redis</strong> pour voir le <strong>CacheErrorHandler</strong> basculer sans erreur sur H2.</span>
+                    </div>
+                </div>
+                <div class="bg-white/90 border border-emerald-200 rounded-lg px-3 py-2 flex items-start gap-2.5">
+                    <span class="text-sm shrink-0">🎤</span>
+                    <div class="text-xs text-slate-700 leading-relaxed">
+                        <strong class="text-emerald-800">En entretien, dites simplement :</strong>
+                        <span id="actionInterviewPitch" class="text-slate-700">« J'ai placé un cache Redis devant ma base H2 avec un TTL de 60 secondes pour accélérer les lectures fréquentes, tout en ajoutant un CacheErrorHandler pour que l'application continue de fonctionner même si Redis tombe en panne. »</span>
+                    </div>
                 </div>
             </div>
         </section>
 
-        <!-- Main Workspace Grid: Left = Interactive Mini App (7 cols) | Right = Redis + JSON + Logs (5 cols) -->
+        <!-- Main Workspace Grid -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 flex-1">
 
-            <!-- LEFT: Interactive Angular Prototype (Create, Filter, Read by UUID, Delete) -->
+            <!-- LEFT: Interactive Angular Prototype -->
             <section class="lg:col-span-7 flex flex-col gap-4">
 
-                <!-- Mini Form Card (POST /api/notes -> NoteRequest) -->
+                <!-- Mini Form Card -->
                 <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
                     <div class="flex items-center justify-between mb-3">
                         <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-800 flex items-center gap-2">
@@ -271,12 +306,22 @@
                 <!-- Notes List & Filters -->
                 <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs flex-1 flex flex-col">
                     <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-100">
-                        <div class="flex items-center gap-2">
-                            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-800">Base H2 : Notes</h3>
-                            <span id="notesCounterBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700">0</span>
+                        <div class="flex items-center gap-1.5">
+                            <button onclick="toggleTrashView(false)" id="btnViewActive" class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-indigo-50 text-indigo-700 border border-indigo-200 transition">
+                                Actives (<span id="notesCounterBadge">0</span>)
+                            </button>
+                            <button onclick="toggleTrashView(true)" id="btnViewTrash" class="px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-100 border border-transparent transition">
+                                🗑️ Corbeille (<span id="trashCounterBadge">0</span>)
+                            </button>
+                            <button onclick="seedMoreNotesForPagination()" title="Ajouter 5 notes pour tester Pageable" class="px-2 py-1 rounded-lg text-[10px] font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+                                +5 Notes
+                            </button>
                         </div>
 
-                        <!-- Level Filter Buttons -->
+                        <div class="flex-1 min-w-[140px] max-w-xs">
+                            <input id="simSearchInput" oninput="apiSearchNotes(this.value)" type="text" placeholder="Rechercher (?keyword=...)..." class="w-full px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200 text-[11px] focus:bg-white focus:outline-none focus:border-indigo-500">
+                        </div>
+
                         <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
                             <button onclick="apiGetAllNotes()" id="flt-ALL" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white text-indigo-700 shadow-2xs">ALL</button>
                             <button onclick="apiGetNotesByLevel('HIGH')" id="flt-HIGH" class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-600 hover:text-slate-900">HIGH</button>
@@ -285,27 +330,43 @@
                         </div>
                     </div>
 
-                    <!-- Cards Container -->
                     <div id="notesListContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-3 flex-1 content-start">
-                        <!-- Rendered by JS -->
+                    </div>
+
+                    <div id="paginationBar" class="mt-3 pt-2.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                        <span class="mono text-slate-500" id="pageableInfoLabel">Pageable: ?page=0&amp;size=4 (Total: 3)</span>
+                        <div class="flex items-center gap-1.5">
+                            <button onclick="changePage(-1)" id="btnPrevPage" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 font-bold text-slate-700 disabled:opacity-40">
+                                ← Préc.
+                            </button>
+                            <span id="pageIndicator" class="mono font-bold px-2 py-1 rounded bg-indigo-50 text-indigo-700">1 / 1</span>
+                            <button onclick="changePage(1)" id="btnNextPage" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 font-bold text-slate-700 disabled:opacity-40">
+                                Suiv. →
+                            </button>
+                        </div>
                     </div>
                 </div>
             </section>
 
-            <!-- RIGHT: Technical Inspector (Redis Cache Live State + HttpResponse JSON + Spring Logs) -->
+            <!-- RIGHT: Technical Inspector -->
             <section class="lg:col-span-5 flex flex-col gap-4">
 
                 <!-- 1. Redis Cache Memory Inspector -->
                 <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
-                    <div class="flex items-center justify-between mb-2">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
                         <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-800 flex items-center gap-2">
-                            <span>⚡</span> Clés en Mémoire Redis (TTL: 60s)
+                            <span>⚡</span> Mémoire Redis (TTL: 60s)
                         </h3>
-                        <span id="redisKeyCount" class="text-[11px] mono px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 font-semibold">0 clé</span>
+                        <div class="flex items-center gap-1.5">
+                            <button onclick="toggleRedisSerializer()" id="redisSerializerBtn" title="Comparer GenericJackson2JsonRedisSerializer vs JdkSerializationRedisSerializer" class="text-[10px] mono font-bold px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition">
+                                Format: JSON (Jackson)
+                            </button>
+                            <span id="redisKeyCount" class="text-[11px] mono px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 font-semibold">0 clé</span>
+                        </div>
                     </div>
-                    <div id="redisKeysView" class="space-y-1.5 max-h-32 overflow-y-auto text-xs">
+                    <div id="redisKeysView" class="space-y-1.5 max-h-36 overflow-y-auto text-xs">
                         <div class="text-slate-400 italic text-[11px] py-2 text-center bg-slate-50 rounded-xl border border-dashed border-slate-200">
-                            Cache vide — Appelez GET /api/notes ou cliquez sur "Lire" d'une note.
+                            Cache vide — Appelez GET /api/notes ou cliquez sur "GET" d'une note.
                         </div>
                     </div>
                 </div>
@@ -329,7 +390,6 @@
                         <button onclick="clearLogs()" class="text-[10px] text-slate-400 hover:text-white mono">Clear</button>
                     </div>
                     <div id="consoleLogsBox" class="mono text-[10.5px] space-y-1 overflow-y-auto max-h-40 text-slate-300 leading-snug">
-                        <!-- Logs appended here -->
                     </div>
                 </div>
             </section>
@@ -339,43 +399,96 @@
 
     <!-- ==================== TAB 2: FULL GLOSSARY ==================== -->
     <main id="view-glossary" class="hidden max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 flex-1 flex flex-col gap-5">
-
-        <!-- Glossary Header & Search -->
         <section class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs flex flex-col gap-4">
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                    <h2 class="text-lg font-extrabold text-slate-900">Dictionnaire Complet de Votre Microservice</h2>
-                    <p class="text-xs text-slate-500 mt-0.5">Chaque annotation, classe et concept utilisé depuis le début de notre conversation, expliqué clairement.</p>
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800">Dictionnaire Technique Complet</span>
+                    <h2 class="text-lg font-extrabold text-slate-900 mt-1">Tous les Concepts &amp; Annotations du Microservice Note</h2>
+                    <p class="text-xs text-slate-500">Chaque carte explique le rôle technique exact, un extrait de votre code et la phrase prête pour vos entretiens.</p>
                 </div>
-                <!-- Search Input -->
-                <div class="relative w-full sm:w-72">
-                    <input id="glossarySearch" oninput="renderGlossary()" type="text" placeholder="Rechercher un terme (@Data, Redis, UUID...)" class="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs focus:bg-white focus:outline-none focus:border-indigo-500">
-                    <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                <div class="w-full sm:w-72">
+                    <input id="glossarySearchInput" oninput="renderGlossary()" type="text" placeholder="Filtrer un terme (@Cacheable, UUID, Jackson...)" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs focus:bg-white focus:outline-none focus:border-indigo-500">
                 </div>
             </div>
-
-            <!-- Category Filter Pills -->
-            <div class="flex flex-wrap gap-2" id="glossaryCategories">
-                <!-- Rendered by JS -->
-            </div>
+            <div id="glossaryCategories" class="flex flex-wrap gap-2"></div>
         </section>
 
-        <!-- Glossary Cards Grid -->
-        <section id="glossaryGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            <!-- Rendered by JS -->
-        </section>
+        <section id="glossaryGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></section>
     </main>
 
-    <!-- ==================== TAB 3: PITFALLS & FIXES (RECAP) ==================== -->
+    <!-- ==================== TAB 3: PITFALLS & FIXES ==================== -->
     <main id="view-pitfalls" class="hidden max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 flex-1 flex flex-col gap-5">
-        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
-            <h2 class="text-lg font-extrabold text-slate-900">Les 7 Pièges &amp; Bugs Résolus Ensemble (Récapitulatif)</h2>
-            <p class="text-xs text-slate-500 mt-1">Un résumé concret de toutes les erreurs et subtilités techniques que nous avons corrigées dans votre projet Spring Boot.</p>
-        </div>
+        <section class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800">Retour d'Expérience &amp; Debugging</span>
+            <h2 class="text-lg font-extrabold text-slate-900 mt-1">Les 7 Pièges Techniques Résolus sur ce Projet</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Un excellent moyen de briller en entretien : expliquer les problèmes réels rencontrés (Lombok JPA, Jackson, H2, Redis) et comment vous les avez résolus.</p>
+        </section>
 
-        <div id="pitfallsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <!-- Rendered by JS -->
-        </div>
+        <section id="pitfallsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></section>
+    </main>
+
+    <!-- ==================== TAB 4: INTERVIEW PREP (Q&A + MOCK TIMER) ==================== -->
+    <main id="view-interview" class="hidden max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 flex-1 flex flex-col gap-5">
+        <section class="bg-gradient-to-r from-indigo-700 to-violet-700 text-white rounded-2xl p-5 shadow-md flex flex-wrap items-center justify-between gap-4">
+            <div>
+                <span class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-white/15 text-indigo-100">Préparation Entretien Technique</span>
+                <h2 class="text-lg font-extrabold mt-1">Questions Fréquentes des Recruteurs sur Votre Architecture</h2>
+                <p class="text-xs text-indigo-100 mt-0.5">Entraînez-vous avec le mode Quiz, lancez un entretien blanc chronométré (60s/question) ou imprimez votre fiche mémo.</p>
+            </div>
+            <div class="flex flex-wrap gap-2 no-print">
+                <button onclick="startMockInterview()" class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold shadow-xs transition">
+                    ⏱️ Entretien Blanc (60s)
+                </button>
+                <button onclick="toggleAllInterviewAnswers(true)" class="px-3.5 py-2 rounded-xl bg-white text-indigo-700 hover:bg-indigo-50 text-xs font-bold shadow-xs transition">
+                    Tout révéler
+                </button>
+                <button onclick="toggleAllInterviewAnswers(false)" class="px-3.5 py-2 rounded-xl bg-indigo-800/60 hover:bg-indigo-800 text-white border border-white/20 text-xs font-bold transition">
+                    Mode Quiz
+                </button>
+                <button onclick="window.print()" class="px-3.5 py-2 rounded-xl bg-slate-900/80 hover:bg-slate-900 text-white border border-white/20 text-xs font-bold transition">
+                    🖨️ Imprimer Fiche
+                </button>
+            </div>
+        </section>
+
+        <!-- Timed Mock Interview Simulator Panel -->
+        <section id="mockInterviewPanel" class="hidden bg-white rounded-2xl border-2 border-amber-400 p-5 shadow-md animate-fade-up no-print"></section>
+
+        <!-- Category Filter for Interview Questions -->
+        <div id="interviewCategories" class="flex flex-wrap gap-2"></div>
+
+        <!-- Interview Questions Grid -->
+        <section id="interviewGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></section>
+    </main>
+
+    <!-- ==================== TAB 5: PRODUCTION ROADMAP & ACTUATOR ==================== -->
+    <main id="view-roadmap" class="hidden max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 flex-1 flex flex-col gap-5">
+        <section class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                <div>
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Spring Boot Actuator Live</span>
+                    <h2 class="text-lg font-extrabold text-slate-900 mt-1">Observabilité &amp; Améliorations Production-Ready</h2>
+                    <p class="text-xs text-slate-500">Métriques calculées en direct d'après vos actions dans le simulateur (<span class="mono">/actuator/metrics/cache.gets</span>).</p>
+                </div>
+                <div class="flex flex-wrap gap-2 text-xs mono">
+                    <div class="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200">
+                        <span class="text-slate-400 block text-[10px]">/actuator/health</span>
+                        <span id="actuatorHealthStatus" class="font-bold text-emerald-600">UP (DB: UP, Redis: UP)</span>
+                    </div>
+                    <div class="px-3 py-2 rounded-xl bg-emerald-50/70 border border-emerald-200">
+                        <span class="text-emerald-700 block text-[10px]">Cache HIT Ratio</span>
+                        <span id="actuatorHitRatio" class="font-extrabold text-emerald-900 text-sm">0% (0 HIT / 0 MISS)</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-indigo-50/80 border border-indigo-200 rounded-xl p-3.5 text-xs text-indigo-950 leading-relaxed">
+                <strong class="block text-indigo-800 mb-0.5">🎤 Phrase de conclusion prête pour l'entretien :</strong>
+                « Si je devais faire évoluer ce projet vers une mise en production à fort trafic, mes trois priorités seraient : ajouter la pagination <code>Pageable</code> sur les endpoints de liste, passer la sérialisation Redis en JSON avec Jackson pour la compatibilité ascendante, et orchestrer l'ensemble avec Docker Compose et Spring Boot Actuator pour monitorer le ratio Cache HIT/MISS. »
+            </div>
+        </section>
+
+        <section id="roadmapGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></section>
     </main>
 
     <!-- Toast Notification -->
@@ -396,7 +509,8 @@
                 category: 'Jackson & Lombok',
                 badgeColor: 'bg-purple-100 text-purple-800',
                 shortRole: 'Contrôle le formatage des dates en JSON (Sérialisation / Désérialisation).',
-                explanation: 'Annotation de la librairie Jackson. shape = STRING affiche la date en texte (au lieu d\'un timestamp numérique). pattern = "MM-dd-yyyy HH:mm:ss" définit le format (HH majuscule = 24h, hh minuscule = 12h ambigu sans AM/PM). timezone force le fuseau horaire (ex: America/New_York).',
+                interviewPitch: '« J\'utilise @JsonFormat sur mes DTOs pour formater mes dates en texte lisible (MM-dd-yyyy HH:mm:ss) au lieu d\'un timestamp brut, en utilisant toujours HH majuscule pour le format 24h sans ambiguïté. »',
+                explanation: 'Annotation de la librairie Jackson. shape = STRING affiche la date en texte (au lieu d\'un timestamp numérique). pattern = "MM-dd-yyyy HH:mm:ss" définit le format (HH majuscule = 24h, hh minuscule = 12h ambigu sans AM/PM).',
                 code: '@JsonFormat(shape = JsonFormat.Shape.STRING,\n            pattern = "MM-dd-yyyy HH:mm:ss")\nprivate LocalDateTime createdAt;'
             },
             {
@@ -405,6 +519,7 @@
                 category: 'Jackson & Lombok',
                 badgeColor: 'bg-purple-100 text-purple-800',
                 shortRole: 'Masque automatiquement les champs null dans la réponse JSON.',
+                interviewPitch: '« Cela allège mes réponses JSON : quand une requête réussit, les champs d\'erreur comme reason ou developerMessage sont null et ne polluent pas le payload envoyé au front-end. »',
                 explanation: 'Utilisé sur HttpResponse<T>. Quand une requête réussit (200 OK), les champs reason et developerMessage sont null et disparaissent proprement du JSON retourné au client Angular.',
                 code: '@JsonInclude(JsonInclude.Include.NON_NULL)\npublic class HttpResponse<T> { ... }'
             },
@@ -414,7 +529,8 @@
                 category: 'Jackson & Lombok',
                 badgeColor: 'bg-purple-100 text-purple-800',
                 shortRole: 'Génère automatiquement le code répétitif (getters, setters, toString, equals).',
-                explanation: '@Data regroupe @Getter, @Setter, @ToString, @EqualsAndHashCode et @RequiredArgsConstructor (mais PAS @NoArgsConstructor ni @AllArgsConstructor). Idéal pour les DTOs, mais déconseillé sur les @Entity JPA à cause des risques de LazyInitializationException et boucles infinies.',
+                interviewPitch: '« J\'utilise @Data uniquement sur mes DTOs. Sur mes entités JPA, je préfère @Getter et @Setter car le toString() et equals() générés par @Data peuvent déclencher des requêtes SQL inutiles ou des boucles infinies avec Hibernate. »',
+                explanation: '@Data regroupe @Getter, @Setter, @ToString, @EqualsAndHashCode et @RequiredArgsConstructor. Idéal pour les DTOs, mais déconseillé sur les @Entity JPA à cause des risques de LazyInitializationException et boucles infinies.',
                 code: '// DTO : @Data @Builder @NoArgsConstructor @AllArgsConstructor\n// Entity JPA : @Getter @Setter @NoArgsConstructor @AllArgsConstructor'
             },
             {
@@ -423,6 +539,7 @@
                 category: 'Jackson & Lombok',
                 badgeColor: 'bg-purple-100 text-purple-800',
                 shortRole: 'Construit des objets complexes de façon fluide et lisible.',
+                interviewPitch: '« Le pattern Builder rend la construction d\'objets lisible et évite les constructeurs à 10 paramètres. J\'ajoute toujours @NoArgsConstructor et @AllArgsConstructor pour que Jackson puisse désérialiser le JSON sans erreur. »',
                 explanation: '@Builder permet d\'écrire HttpResponse.builder().statusCode(200).build(). Si la classe possède des champs protected destinés à l\'héritage, on utilise @SuperBuilder. Pensez toujours à ajouter @NoArgsConstructor et @AllArgsConstructor pour Jackson.',
                 code: 'HttpResponse.<NoteResponse>builder()\n    .statusCode(200)\n    .httpStatus(HttpStatus.OK)\n    .build();'
             },
@@ -432,7 +549,8 @@
                 category: 'Architecture & DTOs',
                 badgeColor: 'bg-indigo-100 text-indigo-800',
                 shortRole: 'Enveloppe générique standardisée pour toutes les réponses REST.',
-                explanation: 'Garantit au front-end Angular que chaque réponse (succès ou erreur) possède toujours la même structure (timeStamp, statusCode, httpStatus, message, reason, data). On garde l\'enum HttpStatus (et non l\'interface HttpStatusCode) pour éviter les bugs de sérialisation Jackson.',
+                interviewPitch: '« J\'ai créé une enveloppe générique HttpResponse<T> pour que mon front-end Angular reçoive toujours exactement la même structure JSON (statut, timestamp, message, data), que la requête réussisse ou échoue. »',
+                explanation: 'Garantit au front-end Angular que chaque réponse (succès ou erreur) possède toujours la même structure (timeStamp, statusCode, httpStatus, message, reason, data). On garde l\'enum HttpStatus pour éviter les bugs de sérialisation Jackson.',
                 code: 'public class HttpResponse<T> implements Serializable {\n    protected HttpStatus httpStatus;\n    protected Collection<? extends T> data;\n}'
             },
             {
@@ -441,6 +559,7 @@
                 category: 'Architecture & DTOs',
                 badgeColor: 'bg-indigo-100 text-indigo-800',
                 shortRole: 'Sépare la base de données (Entity) des données exposées par l\'API.',
+                interviewPitch: '« Les DTOs découplent ma base de données de mon API : NoteRequest contrôle strictement ce que l\'utilisateur peut envoyer (sécurité Mass Assignment), et NoteResponse masque ma clé primaire interne Long id. »',
                 explanation: 'NoteRequest valide uniquement les champs que l\'utilisateur a le droit d\'envoyer (empêche la faille Mass Assignment). NoteResponse masque l\'ID interne Long de la BDD. NoteMapper assure la conversion propre Entity <-> DTO.',
                 code: 'Note entity = noteMapper.toEntity(noteRequest);\nNoteResponse dto = noteMapper.toResponse(savedNote);'
             },
@@ -450,7 +569,8 @@
                 category: 'Base H2 & Config',
                 badgeColor: 'bg-emerald-100 text-emerald-800',
                 shortRole: 'Identifiant public imprévisible pour sécuriser les URLs.',
-                explanation: 'Long id reste la clé primaire interne (rapide pour les index SQL). UUID code est généré automatiquement avant l\'insertion via @PrePersist et exposé dans les URLs (/api/notes/{code}) pour éviter les attaques IDOR (deviner /notes/1, /notes/2).',
+                interviewPitch: '« En base, je garde un Long id auto-incrémenté car c\'est très rapide pour les index SQL. Mais dans mes URLs (/api/notes/{code}), j\'expose un UUID généré automatiquement pour empêcher qu\'on devine les IDs séquentiels (faille IDOR). »',
+                explanation: 'Long id reste la clé primaire interne (rapide pour les index SQL). UUID code est généré automatiquement avant l\'insertion via @PrePersist et exposé dans les URLs (/api/notes/{code}) pour éviter les attaques IDOR.',
                 code: '@PrePersist\nprotected void onCreate() {\n    if (this.code == null) this.code = UUID.randomUUID();\n}'
             },
             {
@@ -459,7 +579,8 @@
                 category: 'Exceptions & Validation',
                 badgeColor: 'bg-rose-100 text-rose-800',
                 shortRole: 'Point d\'entrée HTTP qui valide automatiquement le JSON entrant.',
-                explanation: '@RestController expose les routes /api/notes. @Valid placé devant @RequestBody vérifie les contraintes (@NotBlank, @Size, @NotNull) sur NoteRequest avant d\'entrer dans le service et déclenche MethodArgumentNotValidException en cas d\'erreur.',
+                interviewPitch: '« Le Controller reste léger : il délègue la logique au Service. L\'annotation @Valid déclenche automatiquement Bean Validation sur le DTO avant même d\'exécuter le code métier. »',
+                explanation: '@RestController expose les routes /api/notes. @Valid placé devant @RequestBody vérifie les contraintes (@NotBlank, @Size, @NotNull) sur NoteRequest avant d\'entrer dans le service.',
                 code: '@PostMapping\npublic ResponseEntity<HttpResponse<NoteResponse>> createNote(\n    @Valid @RequestBody NoteRequest req) { ... }'
             },
             {
@@ -468,6 +589,7 @@
                 category: 'Exceptions & Validation',
                 badgeColor: 'bg-rose-100 text-rose-800',
                 shortRole: 'Intercepte globalement toutes les erreurs et les formate en HttpResponse.',
+                interviewPitch: '« Plutôt que de mettre des try/catch partout, j\'ai centralisé la gestion d\'erreurs dans un @RestControllerAdvice qui transforme chaque exception (400 validation, 404 introuvable, 500) en un JSON HttpResponse propre. »',
                 explanation: 'Centralise la gestion d\'erreurs. Surcharger handleMethodArgumentNotValid capture les erreurs @Valid (400), handleExceptionInternal capture les erreurs internes Spring (405, 500...), et @ExceptionHandler(NoteNotFoundException.class) renvoie un 404 propre.',
                 code: '@RestControllerAdvice\npublic class GlobalExceptionHandler\n       extends ResponseEntityExceptionHandler { ... }'
             },
@@ -477,7 +599,8 @@
                 category: 'Architecture & DTOs',
                 badgeColor: 'bg-indigo-100 text-indigo-800',
                 shortRole: 'Contient toute la logique métier et la gestion des transactions BDD.',
-                explanation: 'NoteServiceImpl orchestre NoteRepository, NoteMapper et le cache Redis. @Transactional garantit l\'intégrité des écritures (rollback en cas d\'erreur), et @Transactional(readOnly = true) optimise les lectures.',
+                interviewPitch: '« C\'est le cœur métier de l\'application. J\'utilise @Transactional(readOnly = true) sur les méthodes de lecture pour optimiser les performances Hibernate, et @Transactional classique sur les écritures pour garantir le rollback en cas d\'erreur. »',
+                explanation: 'NoteServiceImpl orchestre NoteRepository, NoteMapper et le cache Redis. @Transactional garantit l\'intégrité des écritures, et @Transactional(readOnly = true) optimise les lectures.',
                 code: '@Service\n@Transactional\npublic class NoteServiceImpl implements NoteService { ... }'
             },
             {
@@ -486,6 +609,7 @@
                 category: 'Base H2 & Config',
                 badgeColor: 'bg-emerald-100 text-emerald-800',
                 shortRole: 'Base SQL légère en RAM pour développer rapidement sans serveur SQL.',
+                interviewPitch: '« H2 en mémoire me permet de développer et tester l\'API sans installer de base lourde. J\'utilise CommandLineRunner pour insérer automatiquement un jeu de données de démonstration à chaque démarrage. »',
                 explanation: 'L\'URL correcte est jdbc:h2:mem:Db_notes;DB_CLOSE_DELAY=-1 (empêche l\'effacement entre les connexions). DatabaseInitializer utilise CommandLineRunner pour insérer des notes de démo dès le démarrage.',
                 code: 'spring.datasource.url=jdbc:h2:mem:Db_notes;DB_CLOSE_DELAY=-1\nspring.h2.console.enabled=true'
             },
@@ -495,7 +619,8 @@
                 category: 'Base H2 & Config',
                 badgeColor: 'bg-emerald-100 text-emerald-800',
                 shortRole: 'Autorise le Front-End Angular (4200) et documente l\'API.',
-                explanation: 'CorsConfig autorise les appels Cross-Origin depuis http://localhost:4200 vers le port 8082. OpenApiConfig génère automatiquement une interface interactive sur /swagger-ui.html pour tester chaque endpoint.',
+                interviewPitch: '« Par sécurité, les navigateurs bloquent les appels entre le port 4200 (Angular) et le port 8082 (Spring). CorsConfig autorise explicitement mon front-end, tandis que Swagger UI génère la documentation interactive de mes endpoints. »',
+                explanation: 'CorsConfig autorise les appels Cross-Origin depuis http://localhost:4200 vers le port 8082. OpenApiConfig génère automatiquement une interface interactive sur /swagger-ui.html.',
                 code: 'config.setAllowedOrigins(List.of("http://localhost:4200"));\n// Swagger UI : http://localhost:8082/swagger-ui.html'
             },
             {
@@ -504,7 +629,8 @@
                 category: 'Cache Redis',
                 badgeColor: 'bg-amber-100 text-amber-800',
                 shortRole: 'Active le cache distribué Redis avec une durée de vie (TTL) de 60s.',
-                explanation: 'Nécessite spring-boot-starter-data-redis ET spring-boot-starter-cache. RedisConfig déclare le bean CacheManager avec un TTL de 60 secondes et sérialise les objets qui doivent impérativement implémenter Serializable.',
+                interviewPitch: '« Redis stocke les résultats fréquents en mémoire RAM avec une expiration (TTL) de 60 secondes. Cela réduit la charge sur la base de données et rend les réponses quasi instantanées. »',
+                explanation: 'Nécessite spring-boot-starter-data-redis ET spring-boot-starter-cache. RedisConfig déclare le bean CacheManager avec un TTL de 60 secondes et sérialise les objets qui doivent implémenter Serializable.',
                 code: '@Configuration @EnableCaching\npublic class RedisConfig implements CachingConfigurer {\n    @Bean public CacheManager cacheManager(...) { ... }\n}'
             },
             {
@@ -513,7 +639,8 @@
                 category: 'Cache Redis',
                 badgeColor: 'bg-amber-100 text-amber-800',
                 shortRole: 'Lit le cache en lecture et nettoie le cache en écriture.',
-                explanation: '@Cacheable met en cache le retour des méthodes GET (Cache HIT = H2 non appelée). @CacheEvict supprime les entrées obsolètes lors d\'un POST/PUT/DELETE. @Caching permet de combiner plusieurs @CacheEvict sur la même méthode.',
+                interviewPitch: '« @Cacheable sauvegarde le résultat des requêtes GET dans Redis. Dès qu\'une note est créée, modifiée ou supprimée, @CacheEvict vide les entrées concernées pour éviter d\'afficher des données périmées. »',
+                explanation: '@Cacheable met en cache le retour des méthodes GET (Cache HIT = H2 non appelée). @CacheEvict supprime les entrées obsolètes lors d\'un POST/PUT/DELETE. @Caching combine plusieurs @CacheEvict.',
                 code: '@Cacheable(value = "noteByCode", key = "#code")\n// Et sur update/delete :\n@Caching(evict = { @CacheEvict("noteByCode"), @CacheEvict(value="notesList", allEntries=true) })'
             },
             {
@@ -522,7 +649,8 @@
                 category: 'Cache Redis',
                 badgeColor: 'bg-amber-100 text-amber-800',
                 shortRole: 'Évite un crash 500 si le serveur Redis est éteint (Connection refused).',
-                explanation: 'Bonne pratique Senior (Graceful Degradation). En implémentant CachingConfigurer.errorHandler(), si Redis est injoignable sur localhost:6379, Spring loggue un simple WARN et exécute la requête sur H2 de manière transparente.',
+                interviewPitch: '« Le cache est une optimisation, pas un point de défaillance unique. Avec CacheErrorHandler, si le serveur Redis tombe en panne, Spring loggue un avertissement et bascule automatiquement sur la base H2 sans interrompre le service. »',
+                explanation: 'Bonne pratique Senior (Graceful Degradation). En implémentant CachingConfigurer.errorHandler(), si Redis est injoignable sur localhost:6379, Spring loggue un simple WARN et exécute la requête sur H2.',
                 code: 'public void handleCacheGetError(RuntimeException ex, Cache c, Object k) {\n    log.warn("Redis indisponible -> Bascule automatique sur H2");\n}'
             },
             {
@@ -531,6 +659,7 @@
                 category: 'Cache Redis',
                 badgeColor: 'bg-amber-100 text-amber-800',
                 shortRole: 'Transforme un objet Java en flux d\'octets pour le stocker dans Redis.',
+                interviewPitch: '« Redis étant un processus externe à la JVM, Java doit pouvoir convertir nos objets HttpResponse et NoteResponse en octets pour les envoyer sur le réseau : c\'est le rôle de l\'interface Serializable. »',
                 explanation: 'Pour que Redis puisse sauvegarder HttpResponse<NoteResponse> en mémoire, la classe enveloppe ET son contenu (NoteResponse) doivent tous deux implémenter java.io.Serializable avec un serialVersionUID.',
                 code: 'public class NoteResponse implements Serializable {\n    private static final long serialVersionUID = 1L;\n}'
             },
@@ -540,22 +669,102 @@
                 category: 'Front-End & Sécurité',
                 badgeColor: 'bg-sky-100 text-sky-800',
                 shortRole: 'Architecture moderne du client Web connecté à votre API Spring Boot.',
+                interviewPitch: '« Sur Angular 22, j\'ai adopté une architecture moderne sans NgModules avec des Standalone Components, un NoteService utilisant HttpClient pour consommer l\'API REST, et des Signals pour une mise à jour réactive de l\'interface. »',
                 explanation: 'Les Standalone Components éliminent les anciens NgModules. Les Signals (signal(), computed()) mettent à jour l\'écran automatiquement dès que NoteService (@Injectable) reçoit HttpResponse<NoteResponse> via HttpClient.',
                 code: 'notes = signal<NoteResponse[]>([]);\nprivate noteService = inject(NoteService);'
             },
             {
                 id: 'jwt-stateless',
-                term: 'Spring Security 6 & JWT (Optionnel / Étudié)',
+                term: 'Spring Security 6 & JWT (Architecture Stateless)',
                 category: 'Front-End & Sécurité',
                 badgeColor: 'bg-sky-100 text-sky-800',
                 shortRole: 'Authentification Stateless par token signé HMAC-SHA256.',
-                explanation: 'Même si vous avez choisi de garder l\'application sans sécurité pour avancer sur Angular d\'abord, vous disposez déjà du plan complet : JwtAuthenticationFilter, SecurityContextHolder, rôles USER/ADMIN et gestion 401/403 au format HttpResponse.',
+                interviewPitch: '« Dans une API REST moderne, on évite les sessions serveur (Stateless). Le client s\'authentifie une fois, reçoit un token JWT signé, puis le renvoie dans le header Authorization: Bearer à chaque requête. »',
+                explanation: 'Architecture prête à être activée : JwtAuthenticationFilter, SecurityContextHolder, rôles USER/ADMIN et gestion 401/403 au format HttpResponse.',
                 code: 'Authorization: Bearer eyJhbGciOiJIUzI1NiJ9...'
             }
         ];
 
         /* =====================================================================
-         * 2. DATA: PITFALLS & FIXES WE SOLVED TOGETHER
+         * 1B. DATA: INTERVIEW Q&A FLASHCARDS
+         * ===================================================================== */
+        const INTERVIEW_QA_DATA = [
+            {
+                id: 'qa-uuid',
+                category: 'Base H2 & Sécurité',
+                level: 'Intermédiaire',
+                question: 'Pourquoi avoir mis à la fois un Long id et un UUID code dans ton entité Note ?',
+                simpleAnswer: 'C\'est le meilleur des deux mondes : le Long id auto-incrémenté reste interne pour que les index et jointures SQL soient ultra-rapides, tandis que le UUID code est exposé dans les URLs (/api/notes/{code}) pour empêcher un utilisateur malveillant de deviner les identifiants séquentiels (faille IDOR).',
+                keywords: ['Performance Index SQL', 'Sécurité IDOR', '@PrePersist', 'Découplage interne/externe'],
+                demoAction: 'GET_ONE'
+            },
+            {
+                id: 'qa-redis-down',
+                category: 'Cache Redis',
+                level: 'Senior',
+                question: 'Que se passe-t-il dans ton application si le serveur Redis tombe en panne en production ?',
+                simpleAnswer: 'L\'application ne plante pas ! J\'ai implémenté CachingConfigurer avec un CacheErrorHandler personnalisé dans RedisConfig. Si Redis est injoignable, Spring attrape l\'exception, loggue un avertissement (WARN) et bascule automatiquement sur la base de données de manière transparente pour l\'utilisateur.',
+                keywords: ['Tolérance aux pannes', 'Graceful Degradation', 'CacheErrorHandler', 'Haute disponibilité'],
+                demoAction: 'REDIS_FALLBACK'
+            },
+            {
+                id: 'qa-cache-invalidation',
+                category: 'Cache Redis',
+                level: 'Intermédiaire',
+                question: 'Comment évites-tu que Redis retourne des données périmées après une modification ou suppression ?',
+                simpleAnswer: 'J\'utilise @Cacheable uniquement sur les lectures (GET), et je combine @CacheEvict et @Caching sur les écritures (POST, PUT, DELETE). Dès qu\'une note est modifiée ou supprimée, son entrée individuelle (noteByCode) et les listes en cache (notesList) sont immédiatement supprimées de Redis.',
+                keywords: ['@Cacheable', '@CacheEvict', '@Caching', 'Cohérence des données'],
+                demoAction: 'CREATE_EVICT'
+            },
+            {
+                id: 'qa-lombok-jpa',
+                category: 'Architecture & DTOs',
+                level: 'Intermédiaire',
+                question: 'Pourquoi déconseille-t-on @Data de Lombok sur une entité JPA (@Entity) ?',
+                simpleAnswer: 'Parce que @Data génère automatiquement equals(), hashCode() et toString() sur tous les champs. Avec Hibernate et le Lazy Loading, appeler ces méthodes peut déclencher des requêtes SQL inutiles, une LazyInitializationException, ou même une boucle infinie (StackOverflowError) sur des relations bidirectionnelles.',
+                keywords: ['Lazy Loading', 'StackOverflowError', '@Getter / @Setter', 'DTO vs Entity'],
+                demoAction: null
+            },
+            {
+                id: 'qa-dtos',
+                category: 'Architecture & DTOs',
+                level: 'Junior',
+                question: 'Quel est l\'intérêt d\'utiliser NoteRequest et NoteResponse au lieu de renvoyer directement l\'entité Note ?',
+                simpleAnswer: 'Trois avantages clés : 1) Sécurité : NoteRequest empêche le client d\'injecter des champs interdits (Mass Assignment). 2) Confidentialité : NoteResponse masque la clé primaire interne Long id. 3) Évolutivité : je peux modifier ma table en base sans casser le contrat JSON avec mon front-end Angular.',
+                keywords: ['Mass Assignment', 'Contrat d\'API', 'NoteMapper', 'Encapsulation'],
+                demoAction: 'GET_ALL'
+            },
+            {
+                id: 'qa-validation-advice',
+                category: 'Validation & Exceptions',
+                level: 'Junior',
+                question: 'Comment gères-tu la validation des données entrantes et les erreurs dans ton API ?',
+                simpleAnswer: 'J\'annote mes DTOs avec Bean Validation (@NotBlank, @Size, @NotNull) et j\'active la vérification avec @Valid dans le Controller. Si une donnée est invalide, mon @RestControllerAdvice intercepte MethodArgumentNotValidException et renvoie un statut 400 BAD_REQUEST dans mon format standard HttpResponse.',
+                keywords: ['@Valid', 'Bean Validation', '@RestControllerAdvice', 'HttpResponse<T>'],
+                demoAction: 'TEST_400'
+            },
+            {
+                id: 'qa-http-response',
+                category: 'Architecture & DTOs',
+                level: 'Junior',
+                question: 'Pourquoi as-tu créé une classe générique HttpResponse<T> ?',
+                simpleAnswer: 'Pour uniformiser toutes les réponses de mon API. Que la requête réussisse (200, 201) ou échoue (400, 404, 500), le front-end Angular reçoit toujours la même structure JSON prévisible (timeStamp, statusCode, httpStatus, message, reason, data).',
+                keywords: ['Standardisation REST', 'Généricité Java <T>', '@JsonInclude(NON_NULL)'],
+                demoAction: 'TEST_404'
+            },
+            {
+                id: 'qa-angular-arch',
+                category: 'Angular 22',
+                level: 'Intermédiaire',
+                question: 'Comment structures-tu la communication entre Angular 22 et ton backend Spring Boot ?',
+                simpleAnswer: 'J\'applique la même séparation des responsabilités qu\'en backend : des interfaces TypeScript miroirs de mes DTOs Java, un NoteService injectable utilisant HttpClient pour les appels REST, et des Standalone Components qui utilisent les Signals pour mettre à jour l\'affichage automatiquement.',
+                keywords: ['Standalone Components', 'Signals', 'HttpClient', 'CorsConfig'],
+                demoAction: 'GET_ALL'
+            }
+        ];
+
+        /* =====================================================================
+         * 2. DATA: PITFALLS & FIXES
          * ===================================================================== */
         const PITFALLS_DATA = [
             {
@@ -595,14 +804,67 @@
             }
         ];
 
+        const ROADMAP_DATA = [
+            {
+                badge: 'Backend • Pageable',
+                badgeColor: 'bg-indigo-100 text-indigo-800',
+                title: '1. Pagination & Tri Spring Data JPA (Pageable)',
+                why: 'Évite de charger des milliers de notes en RAM d\'un seul coup en découpant les résultats par pages (?page=0&size=4&sort=createdAt,desc).',
+                code: '@GetMapping\npublic ResponseEntity<HttpResponse<NoteResponse>> getAllNotes(\n    @PageableDefault(size = 10, sort = "createdAt") Pageable pageable) { ... }'
+            },
+            {
+                badge: 'Backend • Soft Delete',
+                badgeColor: 'bg-rose-100 text-rose-800',
+                title: '2. Suppression Logique (Corbeille & Restauration)',
+                why: 'Remplace le DELETE SQL définitif par un champ deletedAt + @SQLRestriction("deleted_at IS NULL") pour permettre à l\'utilisateur de restaurer une note supprimée par erreur.',
+                code: '@SQLRestriction("deleted_at IS NULL")\npublic class Note {\n    private LocalDateTime deletedAt;\n}'
+            },
+            {
+                badge: 'Redis • Jackson JSON',
+                badgeColor: 'bg-amber-100 text-amber-800',
+                title: '3. Sérialiseur JSON Redis (GenericJackson2JsonRedisSerializer)',
+                why: 'Remplace la sérialisation binaire JDK illisible (\\xac\\xed...) par du JSON lisible dans Redis CLI et résistant aux évolutions de champs des DTOs.',
+                code: '.serializeValuesWith(SerializationPair.fromSerializer(\n    new GenericJackson2JsonRedisSerializer(objectMapper)))'
+            },
+            {
+                badge: 'Base de Données • Prod',
+                badgeColor: 'bg-emerald-100 text-emerald-800',
+                title: '4. PostgreSQL + Migrations Versionnées Flyway',
+                why: 'Remplace H2 en mémoire par PostgreSQL pour la persistance réelle et sécurise l\'évolution du schéma SQL via des scripts V1__init.sql (ddl-auto=validate).',
+                code: 'spring.flyway.enabled=true\nspring.jpa.hibernate.ddl-auto=validate'
+            },
+            {
+                badge: 'DevOps • Observabilité',
+                badgeColor: 'bg-sky-100 text-sky-800',
+                title: '5. Docker Compose + Spring Boot Actuator',
+                why: 'Démarre Redis, PostgreSQL, Spring Boot et Angular en une commande, et expose /actuator/metrics/cache.gets pour surveiller le taux de Cache HIT.',
+                code: 'management.endpoints.web.exposure.include=health,info,metrics'
+            },
+            {
+                badge: 'Angular 22 • Performance',
+                badgeColor: 'bg-purple-100 text-purple-800',
+                title: '6. Recherche RxJS (debounceTime) & HttpInterceptorFn',
+                why: 'Attend 300ms après la frappe avant d\'appeler /search (évite le spam réseau) et centralise la gestion des erreurs HTTP 400/404 dans un intercepteur unique.',
+                code: 'search$.pipe(debounceTime(300), distinctUntilChanged(), switchMap(...))'
+            }
+        ];
+
         /* =====================================================================
-         * 3. SIMULATOR STATE (H2 DB + REDIS CACHE + TTL ENGINE)
+         * 3. SIMULATOR STATE
          * ===================================================================== */
         let redisOnline = true;
+        let redisSerializerMode = 'JSON';
         let activeFilter = 'ALL';
+        let showTrashBin = false;
+        let currentPage = 0;
+        const PAGE_SIZE = 4;
         let lastJsonString = '';
+        let metricsStats = { hits: 0, misses: 0 };
 
-        // Simulated H2 In-Memory Table
+        let selectedGlossaryCat = 'TOUS';
+        let selectedInterviewCat = 'TOUTES';
+        let revealedQuestions = new Set(['qa-uuid', 'qa-redis-down']);
+
         let h2Notes = [
             {
                 code: 'f47ac10b-58cc-4372-a567-0e02b2c3d479',
@@ -610,7 +872,8 @@
                 description: 'Couches Controller, Service, Repository, DTOs et NoteMapper.',
                 level: 'HIGH',
                 createdAt: '11-22-2026 09:15:20',
-                updatedAt: '11-22-2026 09:15:20'
+                updatedAt: '11-22-2026 09:15:20',
+                deletedAt: null
             },
             {
                 code: '9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d',
@@ -618,7 +881,8 @@
                 description: 'Configuration @Cacheable, @CacheEvict et CacheErrorHandler sur port 6379.',
                 level: 'MEDIUM',
                 createdAt: '11-22-2026 11:30:00',
-                updatedAt: '11-22-2026 11:30:00'
+                updatedAt: '11-22-2026 11:30:00',
+                deletedAt: null
             },
             {
                 code: '1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed',
@@ -626,11 +890,11 @@
                 description: 'Standalone Components, Signals et HttpClient connectés au port 8082.',
                 level: 'LOW',
                 createdAt: '11-22-2026 14:45:10',
-                updatedAt: '11-22-2026 14:45:10'
+                updatedAt: '11-22-2026 14:45:10',
+                deletedAt: null
             }
         ];
 
-        // Simulated Redis Memory Store: { key: { value: HttpResponse, expiresAt: timestamp } }
         let redisStore = {};
         const REDIS_TTL_SECONDS = 60;
 
@@ -661,10 +925,11 @@
         }
 
         /* =====================================================================
-         * 4. LOGGING & PIPELINE VISUALIZATION HELPERS
+         * 4. LOGGING, HTTP RESPONSE & PIPELINE HELPERS
          * ===================================================================== */
         function addLog(level, message) {
             const box = document.getElementById('consoleLogsBox');
+            if (!box) return;
             const time = new Date().toTimeString().split(' ')[0];
             const color = level === 'ERROR' ? 'text-rose-400' : level === 'WARN' ? 'text-amber-400' : level === 'HIT' ? 'text-emerald-400' : 'text-sky-300';
             const line = document.createElement('div');
@@ -679,11 +944,11 @@
         function resetPipelineVisuals() {
             ['angular', 'controller', 'service', 'redis', 'h2', 'response'].forEach(id => {
                 const el = document.getElementById(`node-${id}`);
-                el.classList.remove('pipe-active', 'pipe-hit', 'pipe-warn', 'pipe-error', 'pipe-dim');
+                if (el) el.classList.remove('pipe-active', 'pipe-hit', 'pipe-warn', 'pipe-error', 'pipe-dim');
             });
         }
 
-        function highlightPipeline(states, summaryText, explainTitle, explainText) {
+        function highlightPipeline(states, summaryText, explainTitle, explainText, interviewPitch = null) {
             resetPipelineVisuals();
             Object.entries(states).forEach(([node, cls]) => {
                 const el = document.getElementById(`node-${node}`);
@@ -692,14 +957,29 @@
             document.getElementById('pipelineSummaryBadge').textContent = summaryText;
             document.getElementById('actionExplainTitle').textContent = explainTitle;
             document.getElementById('actionExplainText').innerHTML = explainText;
+            if (interviewPitch) {
+                document.getElementById('actionInterviewPitch').textContent = interviewPitch;
+            }
         }
 
-        function displayHttpResponse(httpStatusCode, httpStatusName, payloadObj) {
-            const badge = document.getElementById('respStatusBadge');
-            badge.textContent = `${httpStatusCode} ${httpStatusName}`;
-            const box = document.getElementById('jsonResponseBox');
+        function buildHttpResponse(data, message, statusCode, httpStatus, reason = null, pageMeta = null) {
+            const resp = {
+                timeStamp: formatNow(),
+                statusCode: statusCode,
+                httpStatus: httpStatus
+            };
+            if (reason) resp.reason = reason;
+            if (message) resp.message = message;
+            if (pageMeta) resp.page = pageMeta;
+            if (data !== null) resp.data = data;
+            return resp;
+        }
 
-            if (httpStatusCode >= 400) {
+        function displayHttpResponse(statusCode, httpStatus, payloadObj) {
+            const badge = document.getElementById('respStatusBadge');
+            const box = document.getElementById('jsonResponseBox');
+            badge.textContent = `${statusCode} ${httpStatus}`;
+            if (statusCode >= 400) {
                 badge.className = 'text-[10px] mono font-bold px-2 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200';
                 box.className = 'bg-slate-900 text-rose-300 rounded-xl p-3 mono text-[11px] leading-relaxed overflow-auto max-h-52';
             } else {
@@ -710,17 +990,18 @@
             box.textContent = lastJsonString;
         }
 
-        function buildHttpResponse(data, message, statusCode, httpStatus, reason = null) {
-            const resp = {
-                timeStamp: formatNow(),
-                statusCode: statusCode,
-                httpStatus: httpStatus
-            };
-            // Simule @JsonInclude(NON_NULL)
-            if (reason) resp.reason = reason;
-            if (message) resp.message = message;
-            if (data !== null) resp.data = data;
-            return resp;
+        function updateActuatorMetrics() {
+            const total = metricsStats.hits + metricsStats.misses;
+            const ratio = total === 0 ? 0 : Math.round((metricsStats.hits / total) * 100);
+            const ratioEl = document.getElementById('actuatorHitRatio');
+            const healthEl = document.getElementById('actuatorHealthStatus');
+            if (ratioEl) {
+                ratioEl.textContent = `${ratio}% (${metricsStats.hits} HIT / ${metricsStats.misses} MISS)`;
+            }
+            if (healthEl) {
+                healthEl.textContent = redisOnline ? 'UP (DB: UP, Redis: UP)' : 'DEGRADED (DB: UP, Redis: DOWN)';
+                healthEl.className = redisOnline ? 'font-bold text-emerald-600' : 'font-bold text-amber-600';
+            }
         }
 
         /* =====================================================================
@@ -733,9 +1014,13 @@
             }
             const entry = redisStore[key];
             if (entry && entry.expiresAt > Date.now()) {
+                metricsStats.hits++;
+                updateActuatorMetrics();
                 return { status: 'HIT', data: entry.value };
             }
             if (entry) delete redisStore[key];
+            metricsStats.misses++;
+            updateActuatorMetrics();
             return { status: 'MISS', data: null };
         }
 
@@ -745,7 +1030,7 @@
                 return;
             }
             redisStore[key] = {
-                value: JSON.parse(JSON.stringify(value)), // Simule Serializable clone
+                value: JSON.parse(JSON.stringify(value)),
                 expiresAt: Date.now() + REDIS_TTL_SECONDS * 1000
             };
             renderRedisKeys();
@@ -770,8 +1055,8 @@
 
         function renderRedisKeys() {
             const container = document.getElementById('redisKeysView');
+            if (!container) return;
             const now = Date.now();
-            // Purge expired keys
             Object.keys(redisStore).forEach(k => {
                 if (redisStore[k].expiresAt <= now) delete redisStore[k];
             });
@@ -785,19 +1070,33 @@
             }
 
             if (keys.length === 0) {
-                container.innerHTML = `<div class="text-slate-400 italic text-[11px] py-2 text-center bg-slate-50 rounded-xl border border-dashed border-slate-200">Cache vide — Appelez GET /api/notes ou "Lire" sur une note.</div>`;
+                container.innerHTML = `<div class="text-slate-400 italic text-[11px] py-2 text-center bg-slate-50 rounded-xl border border-dashed border-slate-200">Cache vide — Appelez GET /api/notes ou "GET" sur une note.</div>`;
                 return;
             }
 
             container.innerHTML = keys.map(k => {
                 const ttl = Math.max(0, Math.ceil((redisStore[k].expiresAt - now) / 1000));
+                const previewVal = redisSerializerMode === 'JSON'
+                    ? `{"statusCode":200,"data":[...(${(redisStore[k].value.data || []).length} items)]}`
+                    : `\\xac\\xed\\x00\\x05sr\\x00\\x1dcom.notes.models.HttpResponse...`;
                 return `
-                    <div class="flex items-center justify-between bg-amber-50/70 border border-amber-200/80 rounded-lg px-2.5 py-1.5">
-                        <span class="mono text-[11px] font-semibold text-amber-950 truncate mr-2">${escapeHtml(k)}</span>
-                        <span class="mono text-[10px] font-bold px-1.5 py-0.5 rounded bg-white text-amber-700 border border-amber-200 shrink-0">TTL ${ttl}s</span>
+                    <div class="bg-amber-50/70 border border-amber-200/80 rounded-lg px-2.5 py-1.5 space-y-1">
+                        <div class="flex items-center justify-between">
+                            <span class="mono text-[11px] font-semibold text-amber-950 truncate mr-2">${escapeHtml(k)}</span>
+                            <span class="mono text-[10px] font-bold px-1.5 py-0.5 rounded bg-white text-amber-700 border border-amber-200 shrink-0">TTL ${ttl}s</span>
+                        </div>
+                        <div class="mono text-[9.5px] text-slate-500 truncate">${escapeHtml(previewVal)}</div>
                     </div>
                 `;
             }).join('');
+        }
+
+        function toggleRedisSerializer() {
+            redisSerializerMode = redisSerializerMode === 'JSON' ? 'JDK' : 'JSON';
+            const btn = document.getElementById('redisSerializerBtn');
+            btn.textContent = redisSerializerMode === 'JSON' ? 'Format: JSON (Jackson)' : 'Format: Binaire (JDK)';
+            renderRedisKeys();
+            showToast(`Sérialiseur Redis : ${redisSerializerMode === 'JSON' ? 'GenericJackson2JsonRedisSerializer (Lisible)' : 'JdkSerializationRedisSerializer (Binaire)'}`, 'bg-indigo-400');
         }
 
         function toggleRedisServer() {
@@ -826,6 +1125,7 @@
                 addLog('WARN', 'Serveur Redis arrêté -> Simulation de Connection refused: getsockopt.');
                 showToast('Redis COUPÉ — CacheErrorHandler prendra le relais', 'bg-amber-400');
             }
+            updateActuatorMetrics();
             renderRedisKeys();
         }
 
@@ -837,12 +1137,13 @@
         }
 
         /* =====================================================================
-         * 6. SIMULATED SPRING BOOT ENDPOINTS
+         * 6. SIMULATED SPRING BOOT ENDPOINTS & ERRORS
          * ===================================================================== */
         function updateFilterButtons(selected) {
             activeFilter = selected;
             ['ALL', 'HIGH', 'MEDIUM', 'LOW'].forEach(f => {
                 const btn = document.getElementById(`flt-${f}`);
+                if (!btn) return;
                 if (f === selected) {
                     btn.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white text-indigo-700 shadow-2xs';
                 } else {
@@ -851,50 +1152,173 @@
             });
         }
 
+        function simulateValidationError() {
+            const reason = 'Invalid fields: Le titre est obligatoire , La description ne peut pas être vide';
+            const errResp = buildHttpResponse(null, null, 400, 'BAD_REQUEST', reason);
+            displayHttpResponse(400, 'BAD_REQUEST', errResp);
+            addLog('ERROR', `GlobalExceptionHandler.handleMethodArgumentNotValid -> ${reason}`);
+            highlightPipeline(
+                { angular: 'pipe-active', controller: 'pipe-error', service: 'pipe-dim', redis: 'pipe-dim', h2: 'pipe-dim', response: 'pipe-error' },
+                'POST /api/notes → ❌ 400 BAD_REQUEST (@Valid)',
+                'Validation Bean Validation (@Valid NoteRequest)',
+                '<code>MethodArgumentNotValidException</code> interceptée par <code>GlobalExceptionHandler</code> avant même d\'appeler le Service.',
+                '« J\'utilise @Valid sur mes DTOs : toute donnée invalide est bloquée dès le Controller et transformée en HttpResponse 400 propre par @RestControllerAdvice. »'
+            );
+            showToast('Simulation 400 BAD_REQUEST (@Valid)', 'bg-amber-400');
+        }
+
+        function simulateNotFoundError(code = '00000000-0000-0000-0000-000000000000') {
+            const reason = `Aucune note trouvée avec le code : ${code}`;
+            const errResp = buildHttpResponse(null, null, 404, 'NOT_FOUND', reason);
+            displayHttpResponse(404, 'NOT_FOUND', errResp);
+            addLog('ERROR', `NoteNotFoundException -> ${reason}`);
+            highlightPipeline(
+                { angular: 'pipe-active', controller: 'pipe-active', service: 'pipe-active', redis: 'pipe-dim', h2: 'pipe-error', response: 'pipe-error' },
+                'GET /api/notes/{uuid} → ❌ 404 NOT_FOUND',
+                'Exception Métier : NoteNotFoundException',
+                `<code>noteRepository.findByCode(code)</code> a retourné <code>Optional.empty()</code>. <code>GlobalExceptionHandler</code> renvoie un statut 404 structuré.`,
+                '« Lorsque findByCode(UUID) ne trouve rien, je lève une NoteNotFoundException capturée par @ExceptionHandler pour renvoyer un 404 standardisé. »'
+            );
+            showToast('Simulation 404 NOT_FOUND (UUID inconnu)', 'bg-rose-400');
+        }
+
         function apiGetAllNotes() {
+            showTrashBin = false;
+            updateTrashToggleButtons();
             updateFilterButtons('ALL');
-            const cacheKey = 'notesList::all';
+            const cacheKey = `notesList::all_p${currentPage}_s${PAGE_SIZE}`;
             const cached = redisGet(cacheKey);
 
             if (cached.status === 'HIT') {
                 addLog('HIT', `CACHE HIT sur '${cacheKey}' -> Réponse instantanée depuis Redis (H2 non interrogée !)`);
-                renderNotesList(cached.data.data);
+                renderNotesList(cached.data.data, cached.data.page);
                 displayHttpResponse(200, 'OK', cached.data);
                 highlightPipeline(
                     { angular: 'pipe-active', controller: 'pipe-active', service: 'pipe-active', redis: 'pipe-hit', h2: 'pipe-dim', response: 'pipe-hit' },
-                    'GET /api/notes → ⚡ CACHE HIT (2ms)',
-                    'CACHE HIT Redis (@Cacheable("notesList", key="\'all\'"))',
-                    'Spring Boot a trouvé la clé <code>notesList::all</code> dans Redis. La méthode <code>getAllNotes()</code> et la base H2 ont été <strong>totalement court-circuitées</strong> !'
+                    `GET /api/notes?page=${currentPage}&size=${PAGE_SIZE} → ⚡ CACHE HIT (2ms)`,
+                    `CACHE HIT Redis (@Cacheable("notesList", key="'all_p${currentPage}_s${PAGE_SIZE}'"))`,
+                    `Spring Boot a trouvé la page ${currentPage} dans Redis. La base H2 a été <strong>totalement court-circuitée</strong> !`,
+                    '« Lors d\'un Cache HIT, Spring intercepte l\'appel avant d\'exécuter la méthode du service et renvoie directement la page demandée depuis la RAM de Redis. »'
                 );
                 return;
             }
 
-            // Cache MISS or Redis DOWN -> Query H2
-            const response = buildHttpResponse(h2Notes, `${h2Notes.length} note(s) récupérée(s)`, 200, 'OK');
-            renderNotesList(h2Notes);
+            const activeNotes = h2Notes.filter(n => n.deletedAt === null);
+            const totalPages = Math.max(1, Math.ceil(activeNotes.length / PAGE_SIZE));
+            if (currentPage >= totalPages) currentPage = totalPages - 1;
+            const start = currentPage * PAGE_SIZE;
+            const pagedSlice = activeNotes.slice(start, start + PAGE_SIZE);
+            const pageMeta = {
+                number: currentPage,
+                size: PAGE_SIZE,
+                totalElements: activeNotes.length,
+                totalPages: totalPages
+            };
+
+            const response = buildHttpResponse(pagedSlice, `${pagedSlice.length} note(s) récupérée(s) (Page ${currentPage + 1}/${totalPages})`, 200, 'OK', null, pageMeta);
+            renderNotesList(pagedSlice, pageMeta);
             displayHttpResponse(200, 'OK', response);
 
             if (cached.status === 'DOWN') {
-                addLog('INFO', 'Exécution de noteRepository.findAll() sur H2 (mode dégradé sans Redis).');
+                addLog('INFO', `Exécution de noteRepository.findAll(PageRequest.of(${currentPage}, ${PAGE_SIZE})) sur H2 (mode dégradé).`);
                 highlightPipeline(
                     { angular: 'pipe-active', controller: 'pipe-active', service: 'pipe-active', redis: 'pipe-warn', h2: 'pipe-hit', response: 'pipe-hit' },
                     'GET /api/notes → ⚠️ FALLBACK H2 (200 OK)',
                     'Tolérance aux pannes : CacheErrorHandler en action',
-                    'Redis étant coupé, <code>RedisConfig.errorHandler()</code> a intercepté <code>RedisConnectionFailureException</code> et laissé <code>NoteServiceImpl</code> interroger H2 sans planter !'
+                    'Redis étant coupé, <code>RedisConfig.errorHandler()</code> a intercepté <code>RedisConnectionFailureException</code> et laissé <code>NoteServiceImpl</code> interroger H2 sans planter !',
+                    '« Grâce à CacheErrorHandler, si Redis tombe en panne, mon API reste 100% disponible en basculant automatiquement sur la base de données sans erreur 500 pour l\'utilisateur. »'
                 );
             } else {
-                addLog('INFO', `CACHE MISS sur '${cacheKey}' -> Requête SQL H2 exécutée puis mise en cache (TTL 60s).`);
+                addLog('INFO', `CACHE MISS sur '${cacheKey}' -> Page ${currentPage} lue depuis H2 puis mise en cache (TTL 60s).`);
                 redisPut(cacheKey, response);
                 highlightPipeline(
                     { angular: 'pipe-active', controller: 'pipe-active', service: 'pipe-active', redis: 'pipe-warn', h2: 'pipe-hit', response: 'pipe-hit' },
-                    'GET /api/notes → CACHE MISS → H2 + PUT Redis',
-                    'CACHE MISS initial -> Stockage dans Redis (TTL 60s)',
-                    'La clé <code>notesList::all</code> n\'était pas dans Redis. Spring a interrogé H2, mappé en <code>NoteResponse</code>, puis sauvegardé le résultat sérialisé dans Redis. <strong>Recliquez sur GET /api/notes pour voir le CACHE HIT !</strong>'
+                    `GET /api/notes?page=${currentPage}&size=${PAGE_SIZE} → CACHE MISS → H2 + Redis`,
+                    'CACHE MISS initial -> Stockage Pageable dans Redis (TTL 60s)',
+                    `La clé <code>${cacheKey}</code> n'était pas dans Redis. Spring a interrogé H2 avec <code>Pageable</code>, puis sauvegardé la page dans Redis. <strong>Recliquez sur GET /api/notes pour voir le CACHE HIT !</strong>`,
+                    '« J\'ai paginé GET /api/notes avec Pageable et mis en cache chaque page séparément dans Redis avec un TTL de 60 secondes. »'
                 );
             }
         }
 
+        function changePage(delta) {
+            currentPage = Math.max(0, currentPage + delta);
+            apiGetAllNotes();
+        }
+
+        function seedMoreNotesForPagination() {
+            const samples = [
+                { title: 'Migration Flyway V1', description: 'Script SQL versionné pour PostgreSQL en production.', level: 'HIGH' },
+                { title: 'Docker Compose Stack', description: 'Orchestration Redis + PostgreSQL + Spring Boot + Angular.', level: 'MEDIUM' },
+                { title: 'Actuator Cache Metrics', description: 'Surveillance du ratio Cache HIT/MISS via /actuator/metrics.', level: 'LOW' },
+                { title: 'RxJS Debounce Search', description: 'Optimisation de la barre de recherche Angular avec debounceTime(300).', level: 'MEDIUM' },
+                { title: 'HttpInterceptorFn', description: 'Gestion centralisée des erreurs 400/404 côté front-end.', level: 'HIGH' }
+            ];
+            const now = formatNow();
+            samples.forEach(s => {
+                h2Notes.push({
+                    code: generateUUID(),
+                    title: s.title,
+                    description: s.description,
+                    level: s.level,
+                    createdAt: now,
+                    updatedAt: now,
+                    deletedAt: null
+                });
+            });
+            redisEvictPrefix('notesList::');
+            addLog('INFO', '5 notes supplémentaires insérées pour tester la pagination Pageable.');
+            apiGetAllNotes();
+            showToast('5 notes ajoutées — Testez la pagination ci-dessous !');
+        }
+
+        function runStressTest() {
+            const totalRequests = 50;
+            const t0 = performance.now();
+            let hitCount = 0;
+            let missCount = 0;
+
+            for (let i = 0; i < totalRequests; i++) {
+                const res = redisGet('notesList::all_p0_s4');
+                if (res.status === 'HIT') {
+                    hitCount++;
+                } else {
+                    missCount++;
+                    const activeNotes = h2Notes.filter(n => n.deletedAt === null);
+                    const resp = buildHttpResponse(activeNotes.slice(0, PAGE_SIZE), 'OK', 200, 'OK');
+                    if (res.status === 'MISS') redisPut('notesList::all_p0_s4', resp);
+                }
+            }
+
+            const elapsedSim = Math.max(1, Math.round(performance.now() - t0));
+            const estimatedRealMs = redisOnline ? (18 + hitCount * 1) : (totalRequests * 17);
+            const baselineH2Ms = totalRequests * 17;
+
+            const box = document.getElementById('stressBenchmarkBox');
+            box.classList.remove('hidden');
+            document.getElementById('stressBenchmarkContent').innerHTML = `
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+                    <span class="text-[10px] font-bold uppercase text-slate-400 block">Temps Estimé (50 requêtes)</span>
+                    <span class="text-lg font-extrabold ${redisOnline ? 'text-emerald-600' : 'text-rose-600'} mono">~${estimatedRealMs} ms</span>
+                    <span class="text-[11px] text-slate-500 block">vs ~${baselineH2Ms} ms sans cache (Gain: ${redisOnline ? Math.round((1 - estimatedRealMs / baselineH2Ms) * 100) + '%' : '0%'})</span>
+                </div>
+                <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3">
+                    <span class="text-[10px] font-bold uppercase text-emerald-700 block">Répartition Cache Redis</span>
+                    <span class="text-lg font-extrabold text-emerald-900 mono">${hitCount} HIT / ${missCount} MISS</span>
+                    <span class="text-[11px] text-emerald-700 block">Exécuté en ${elapsedSim} ms dans le navigateur</span>
+                </div>
+                <div class="bg-indigo-50/70 border border-indigo-200 rounded-xl p-3">
+                    <span class="text-[10px] font-bold uppercase text-indigo-700 block">Argument Entretien</span>
+                    <span class="text-[11px] text-indigo-950 leading-snug block">« Sur 50 lectures consécutives, 49 sont servies directement par Redis sans solliciter la base SQL. »</span>
+                </div>
+            `;
+            addLog('HIT', `STRESS TEST (50 req) terminé -> ${hitCount} Cache HIT, ${missCount} Cache MISS (~${estimatedRealMs} ms).`);
+            showToast(`Stress Test terminé : ${hitCount}/50 Cache HIT !`);
+        }
+
         function apiGetNotesByLevel(level) {
+            showTrashBin = false;
+            updateTrashToggleButtons();
             updateFilterButtons(level);
             const cacheKey = `notesList::level_${level}`;
             const cached = redisGet(cacheKey);
@@ -907,12 +1331,13 @@
                     { angular: 'pipe-active', controller: 'pipe-active', service: 'pipe-active', redis: 'pipe-hit', h2: 'pipe-dim', response: 'pipe-hit' },
                     `GET /api/notes/filter?level=${level} → ⚡ CACHE HIT`,
                     `CACHE HIT Redis (@Cacheable key="'level_' + #level.name()")`,
-                    `Les notes de priorité <strong>${level}</strong> ont été servies directement depuis la RAM de Redis sans aucune requête SQL.`
+                    `Les notes de priorité <strong>${level}</strong> ont été servies directement depuis la RAM de Redis sans aucune requête SQL.`,
+                    '« J\'utilise des clés SpEL dynamiques dans @Cacheable (ex: level_HIGH) pour mettre en cache chaque filtre séparément dans Redis. »'
                 );
                 return;
             }
 
-            const filtered = h2Notes.filter(n => n.level === level);
+            const filtered = h2Notes.filter(n => n.deletedAt === null && n.level === level);
             const response = buildHttpResponse(filtered, `${filtered.length} note(s) trouvée(s) pour le niveau ${level}`, 200, 'OK');
             renderNotesList(filtered);
             displayHttpResponse(200, 'OK', response);
@@ -968,8 +1393,79 @@
                 { angular: 'pipe-active', controller: 'pipe-active', service: 'pipe-active', redis: 'pipe-warn', h2: 'pipe-hit', response: 'pipe-hit' },
                 `GET /api/notes/${code.substring(0,8)}... → H2 + Cache`,
                 'Recherche par UUID code (Protection IDOR)',
-                `<code>noteRepository.findByCode(code)</code> a retrouvé la note dans H2, puis <code>NoteMapper</code> a caché l'ID interne <code>Long id</code>.`
+                `<code>noteRepository.findByCode(code)</code> a retrouvé la note dans H2, puis <code>NoteMapper</code> a caché l'ID interne <code>Long id</code>.`,
+                '« Dans mes endpoints publics, je n\'expose jamais la clé primaire Long id. J\'utilise un UUID code généré par @PrePersist pour empêcher qu\'un utilisateur devine les identifiants des autres notes. »'
             );
+        }
+
+        function apiSearchNotes(keyword) {
+            const q = (keyword || '').trim();
+            if (!q) {
+                apiGetAllNotes();
+                return;
+            }
+            const cacheKey = `notesList::search_${q.toLowerCase()}`;
+            const cached = redisGet(cacheKey);
+            if (cached.status === 'HIT') {
+                addLog('HIT', `CACHE HIT sur '${cacheKey}' -> Recherche lue depuis Redis.`);
+                renderNotesList(cached.data.data);
+                displayHttpResponse(200, 'OK', cached.data);
+                highlightPipeline(
+                    { angular: 'pipe-active', controller: 'pipe-active', service: 'pipe-active', redis: 'pipe-hit', h2: 'pipe-dim', response: 'pipe-hit' },
+                    `GET /api/notes/search?keyword=${q} → ⚡ CACHE HIT`,
+                    `CACHE HIT sur la recherche '${q}'`,
+                    `Le mot-clé <code>${escapeHtml(q)}</code> a déjà été recherché récemment : Redis renvoie la liste instantanément.`,
+                    '« Même les recherches par mot-clé sont mises en cache avec une clé normalisée en minuscules (#keyword.toLowerCase()) pour éviter les doublons dans Redis. »'
+                );
+                return;
+            }
+
+            const results = h2Notes.filter(n =>
+                n.deletedAt === null &&
+                (n.title.toLowerCase().includes(q.toLowerCase()) ||
+                n.description.toLowerCase().includes(q.toLowerCase()))
+            );
+            const response = buildHttpResponse(results, `${results.length} note(s) trouvée(s)`, 200, 'OK');
+            renderNotesList(results);
+            displayHttpResponse(200, 'OK', response);
+            if (cached.status !== 'DOWN') {
+                redisPut(cacheKey, response);
+            }
+            addLog('INFO', `GET /api/notes/search?keyword=${q} -> ${results.length} résultat(s) via Spring Data JPA.`);
+            highlightPipeline(
+                { angular: 'pipe-active', controller: 'pipe-active', service: 'pipe-active', redis: 'pipe-warn', h2: 'pipe-hit', response: 'pipe-hit' },
+                `GET /api/notes/search?keyword=${q} → H2 + Cache`,
+                'Derived Query Method Spring Data JPA',
+                `Spring Data JPA génère automatiquement la requête SQL <code>LIKE %${escapeHtml(q)}%</code> insensible à la casse sur le titre et la description.`,
+                '« Grâce aux Derived Query Methods de Spring Data JPA, je n\'ai pas eu besoin d\'écrire de SQL manuel pour la recherche multi-critères. »'
+            );
+        }
+
+        function apiQuickUpdateNote(code) {
+            const idx = h2Notes.findIndex(n => n.code === code);
+            if (idx === -1) return;
+            const current = h2Notes[idx];
+            const nextLevel = current.level === 'LOW' ? 'MEDIUM' : current.level === 'MEDIUM' ? 'HIGH' : 'LOW';
+            h2Notes[idx] = {
+                ...current,
+                level: nextLevel,
+                updatedAt: formatNow()
+            };
+            redisEvictExact(`noteByCode::${code}`);
+            redisEvictPrefix('notesList::');
+
+            addLog('INFO', `PUT /api/notes/${code.substring(0, 8)}... -> Priorité changée en ${nextLevel} + @Caching Evict.`);
+            const resp = buildHttpResponse([h2Notes[idx]], 'Note mise à jour avec succès', 200, 'OK');
+            displayHttpResponse(200, 'OK', resp);
+            refreshCurrentNotesView();
+            highlightPipeline(
+                { angular: 'pipe-active', controller: 'pipe-active', service: 'pipe-active', redis: 'pipe-warn', h2: 'pipe-hit', response: 'pipe-hit' },
+                `PUT /api/notes/{code} → ✏️ 200 OK (${nextLevel})`,
+                'Mise à jour DTO + Invalidation Double Cache (@Caching)',
+                `La priorité est passée à <strong>${nextLevel}</strong> en H2 et <code>@Caching</code> a nettoyé <code>noteByCode</code> et <code>notesList</code> dans Redis.`,
+                '« Lors d\'un PUT, je mets à jour l\'entité existante chargée depuis la base pour conserver sa date createdAt intacte, et j\'invalide les caches Redis avec @Caching. »'
+            );
+            showToast(`Priorité mise à jour → ${nextLevel}`);
         }
 
         function handleCreateNote(event) {
@@ -978,7 +1474,6 @@
             const desc = document.getElementById('inputDesc').value.trim();
             const level = document.getElementById('inputLevel').value;
 
-            // Validation @Valid NoteRequest
             const errors = [];
             if (!title) errors.push('Le titre est obligatoire');
             else if (title.length < 3 || title.length > 100) errors.push('Le titre doit contenir entre 3 et 100 caractères');
@@ -993,7 +1488,8 @@
                     { angular: 'pipe-active', controller: 'pipe-error', service: 'pipe-dim', redis: 'pipe-dim', h2: 'pipe-dim', response: 'pipe-error' },
                     'POST /api/notes → ❌ 400 BAD_REQUEST (@Valid)',
                     'Rejeté par @Valid avant d\'entrer dans NoteService !',
-                    `<code>MethodArgumentNotValidException</code> a été interceptée par <code>GlobalExceptionHandler</code> qui formate les messages dans le champ <code>reason</code>.`
+                    `<code>MethodArgumentNotValidException</code> a été interceptée par <code>GlobalExceptionHandler</code> qui formate les messages dans le champ <code>reason</code>.`,
+                    '« J\'utilise @Valid sur mon DTO d\'entrée NoteRequest : si une contrainte échoue, mon @RestControllerAdvice intercepte MethodArgumentNotValidException et renvoie une erreur 400 structurée avant même d\'atteindre la couche Service. »'
                 );
                 showToast('Erreur 400 : Vérifiez les champs (@Valid)', 'bg-amber-400');
                 return;
@@ -1006,11 +1502,12 @@
                 description: desc,
                 level: level,
                 createdAt: now,
-                updatedAt: now
+                updatedAt: now,
+                deletedAt: null
             };
 
             h2Notes.unshift(newNote);
-            // @CacheEvict(value = "notesList", allEntries = true)
+            currentPage = 0;
             redisEvictPrefix('notesList::');
             addLog('INFO', `POST /api/notes -> Note créée [UUID: ${newNote.code.substring(0, 8)}...] & @CacheEvict('notesList') exécuté.`);
 
@@ -1020,73 +1517,120 @@
             const resp = buildHttpResponse([newNote], 'Note créée avec succès', 201, 'CREATED');
             displayHttpResponse(201, 'CREATED', resp);
             updateFilterButtons('ALL');
-            renderNotesList(h2Notes);
+            apiGetAllNotes();
 
             highlightPipeline(
                 { angular: 'pipe-active', controller: 'pipe-active', service: 'pipe-active', redis: 'pipe-warn', h2: 'pipe-hit', response: 'pipe-hit' },
                 'POST /api/notes → ✅ 201 CREATED + @CacheEvict',
                 'Création en H2 (@PrePersist UUID) + Invalidation du Cache Redis',
-                'La nouvelle note a reçu un <code>UUID code</code> automatique. L\'annotation <code>@CacheEvict(value="notesList", allEntries=true)</code> a vidé les anciennes listes du cache Redis pour éviter les données périmées !'
+                'La nouvelle note a reçu un <code>UUID code</code> automatique. L\'annotation <code>@CacheEvict(value="notesList", allEntries=true)</code> a vidé les anciennes listes du cache Redis !',
+                '« À chaque création, @CacheEvict vide les listes mises en cache dans Redis pour garantir que le prochain GET /api/notes inclue bien la nouvelle note. »'
             );
             showToast('Note créée (201) & Cache notesList invalidé');
         }
 
         function apiDeleteNote(code) {
-            const idx = h2Notes.findIndex(n => n.code === code);
-            if (idx === -1) {
+            const note = h2Notes.find(n => n.code === code && n.deletedAt === null);
+            if (!note) {
                 simulateNotFoundError(code);
                 return;
             }
-            const deleted = h2Notes.splice(idx, 1)[0];
-
-            // @Caching(evict = { noteByCode::code, notesList::* })
+            note.deletedAt = formatNow();
             redisEvictExact(`noteByCode::${code}`);
             redisEvictPrefix('notesList::');
 
-            addLog('INFO', `DELETE /api/notes/${code.substring(0, 8)}... -> Supprimée de H2 + @Caching(@CacheEvict noteByCode & notesList).`);
+            addLog('INFO', `DELETE /api/notes/${code.substring(0, 8)}... -> Soft Delete (deletedAt renseigné) + @Caching Evict.`);
 
-            const resp = buildHttpResponse([deleted], 'Note supprimée avec succès', 200, 'OK');
+            const resp = buildHttpResponse([note], 'Note déplacée dans la corbeille (Soft Delete)', 200, 'OK');
             displayHttpResponse(200, 'OK', resp);
-            renderNotesList(activeFilter === 'ALL' ? h2Notes : h2Notes.filter(n => n.level === activeFilter));
+            refreshCurrentNotesView();
 
             highlightPipeline(
                 { angular: 'pipe-active', controller: 'pipe-active', service: 'pipe-active', redis: 'pipe-warn', h2: 'pipe-hit', response: 'pipe-hit' },
-                'DELETE /api/notes/{code} → 🗑️ 200 OK + @Caching Evict',
-                'Double invalidation Redis via @Caching',
-                '<code>@Caching</code> a supprimé à la fois la clé individuelle <code>noteByCode::code</code> ET toutes les listes <code>notesList::*</code> dans Redis.'
+                'DELETE /api/notes/{code} → 🗑️ Soft Delete + @Caching Evict',
+                'Soft Delete (@SQLRestriction) + Double Invalidation Redis',
+                'La note n\'est pas détruite : son champ <code>deletedAt</code> est renseigné et <code>@Caching</code> nettoie Redis. Vous pouvez la restaurer depuis l\'onglet <strong>🗑️ Corbeille</strong> !',
+                '« J\'ai mis en place un Soft Delete avec @SQLRestriction("deleted_at IS NULL") : la suppression marque la note comme archivée tout en permettant sa restauration. »'
             );
-            showToast('Note supprimée & Caches nettoyés', 'bg-rose-400');
+            showToast('Note déplacée dans la Corbeille (Restaurable)', 'bg-amber-400');
         }
 
-        function simulateValidationError() {
-            document.getElementById('inputTitle').value = 'A';
-            document.getElementById('inputDesc').value = '';
-            handleCreateNote(new Event('submit'));
+        function apiRestoreNote(code) {
+            const note = h2Notes.find(n => n.code === code && n.deletedAt !== null);
+            if (!note) return;
+            note.deletedAt = null;
+            note.updatedAt = formatNow();
+            redisEvictPrefix('notesList::');
+
+            addLog('INFO', `PATCH /api/notes/${code.substring(0, 8)}/restore -> Note restaurée depuis la corbeille.`);
+            const resp = buildHttpResponse([note], 'Note restaurée avec succès', 200, 'OK');
+            displayHttpResponse(200, 'OK', resp);
+            refreshCurrentNotesView();
+            showToast('Note restaurée dans la liste active !');
         }
 
-        function simulateNotFoundError(customUuid = '00000000-0000-0000-0000-000000000000') {
-            const reason = `Aucune note trouvée avec le code : ${customUuid}`;
-            const errResp = buildHttpResponse(null, null, 404, 'NOT_FOUND', reason);
-            displayHttpResponse(404, 'NOT_FOUND', errResp);
-            addLog('ERROR', `NoteNotFoundException -> ${reason}`);
-            highlightPipeline(
-                { angular: 'pipe-active', controller: 'pipe-active', service: 'pipe-active', redis: 'pipe-dim', h2: 'pipe-error', response: 'pipe-error' },
-                'GET /api/notes/{uuid} → ❌ 404 NOT_FOUND',
-                'NoteNotFoundException interceptée par @ExceptionHandler',
-                '<code>findNoteByCodeOrThrow()</code> a levé <code>NoteNotFoundException</code>. <code>GlobalExceptionHandler</code> l\'a transformée en un <code>HttpResponse</code> 404 propre.'
-            );
-            showToast('Erreur 404 NOT_FOUND simulée', 'bg-rose-400');
+        function apiPurgeNote(code) {
+            const idx = h2Notes.findIndex(n => n.code === code);
+            if (idx === -1) return;
+            h2Notes.splice(idx, 1);
+            addLog('WARN', `DELETE /api/notes/${code.substring(0, 8)}/purge -> Suppression physique définitive.`);
+            refreshCurrentNotesView();
+            showToast('Note supprimée définitivement de H2', 'bg-rose-400');
+        }
+
+        function toggleTrashView(toTrash) {
+            showTrashBin = toTrash;
+            updateTrashToggleButtons();
+            refreshCurrentNotesView();
+        }
+
+        function updateTrashToggleButtons() {
+            const btnActive = document.getElementById('btnViewActive');
+            const btnTrash = document.getElementById('btnViewTrash');
+            if (!btnActive || !btnTrash) return;
+            if (!showTrashBin) {
+                btnActive.className = 'px-2.5 py-1 rounded-lg text-xs font-extrabold bg-indigo-50 text-indigo-700 border border-indigo-200 transition';
+                btnTrash.className = 'px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-100 border border-transparent transition';
+            } else {
+                btnTrash.className = 'px-2.5 py-1 rounded-lg text-xs font-extrabold bg-rose-50 text-rose-700 border border-rose-200 transition';
+                btnActive.className = 'px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-100 border border-transparent transition';
+            }
+        }
+
+        function refreshCurrentNotesView() {
+            if (showTrashBin) {
+                const trashed = h2Notes.filter(n => n.deletedAt !== null);
+                renderNotesList(trashed, null);
+            } else if (activeFilter === 'ALL') {
+                apiGetAllNotes();
+            } else {
+                apiGetNotesByLevel(activeFilter);
+            }
         }
 
         /* =====================================================================
-         * 7. RENDERING UI LISTS & GLOSSARY
+         * 7. RENDERING UI LISTS, GLOSSARY, PITFALLS, INTERVIEW & ROADMAP
          * ===================================================================== */
-        function renderNotesList(list) {
-            document.getElementById('notesCounterBadge').textContent = list.length;
-            const container = document.getElementById('notesListContainer');
+        function renderNotesList(list, pageMeta = null) {
+            const activeTotal = h2Notes.filter(n => n.deletedAt === null).length;
+            const trashTotal = h2Notes.filter(n => n.deletedAt !== null).length;
+            document.getElementById('notesCounterBadge').textContent = activeTotal;
+            document.getElementById('trashCounterBadge').textContent = trashTotal;
 
+            const paginationBar = document.getElementById('paginationBar');
+            if (pageMeta && !showTrashBin) {
+                paginationBar.classList.remove('hidden');
+                document.getElementById('pageableInfoLabel').textContent = `Pageable: ?page=${pageMeta.number}&size=${pageMeta.size} (Total: ${pageMeta.totalElements})`;
+                document.getElementById('pageIndicator').textContent = `${pageMeta.number + 1} / ${pageMeta.totalPages}`;
+                document.getElementById('btnPrevPage').disabled = pageMeta.number <= 0;
+                document.getElementById('btnNextPage').disabled = pageMeta.number >= pageMeta.totalPages - 1;
+            } else {
+                paginationBar.classList.add('hidden');
+            }
+
+            const container = document.getElementById('notesListContainer');
             if (list.length === 0) {
-                container.innerHTML = `<div class="col-span-full py-8 text-center text-xs text-slate-400 border border-dashed border-slate-200 rounded-xl">Aucune note pour ce filtre.</div>`;
+                container.innerHTML = `<div class="col-span-full py-8 text-center text-xs text-slate-400 border border-dashed border-slate-200 rounded-xl">${showTrashBin ? 'La corbeille (Soft Delete) est vide.' : 'Aucune note pour ce filtre.'}</div>`;
                 return;
             }
 
@@ -1096,8 +1640,28 @@
                     : n.level === 'MEDIUM'
                     ? 'bg-amber-50 text-amber-700 border-amber-200'
                     : 'bg-emerald-50 text-emerald-700 border-emerald-200';
+                const actionsHtml = showTrashBin
+                    ? `
+                        <button onclick="apiRestoreNote('${n.code}')" class="px-2 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-[10px] font-bold transition">
+                            ♻️ Restaurer
+                        </button>
+                        <button onclick="apiPurgeNote('${n.code}')" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-[10px] font-bold transition">
+                            🔥 Purger
+                        </button>
+                    `
+                    : `
+                        <button onclick="apiGetNoteByCode('${n.code}')" title="Lire par UUID" class="px-2 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[10px] font-bold transition">
+                            GET
+                        </button>
+                        <button onclick="apiQuickUpdateNote('${n.code}')" title="Changer priorité (PUT)" class="px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 text-[10px] font-bold transition">
+                            PUT
+                        </button>
+                        <button onclick="apiDeleteNote('${n.code}')" title="Soft Delete (Corbeille)" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-[10px] font-bold transition">
+                            DEL
+                        </button>
+                    `;
                 return `
-                    <div class="bg-slate-50/70 hover:bg-white rounded-xl border border-slate-200 p-3.5 flex flex-col justify-between transition animate-fade-up">
+                    <div class="${showTrashBin ? 'bg-rose-50/40 border-rose-200/80' : 'bg-slate-50/70 hover:bg-white border-slate-200'} rounded-xl border p-3.5 flex flex-col justify-between transition animate-fade-up">
                         <div>
                             <div class="flex items-center justify-between gap-2 mb-1.5">
                                 <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${badge}">${n.level}</span>
@@ -1107,14 +1671,9 @@
                             <p class="text-[11px] text-slate-600 leading-relaxed mb-2.5">${escapeHtml(n.description)}</p>
                         </div>
                         <div class="pt-2 border-t border-slate-200/70 flex items-center justify-between">
-                            <span class="mono text-[10px] text-slate-400">${n.updatedAt}</span>
-                            <div class="flex items-center gap-1.5">
-                                <button onclick="apiGetNoteByCode('${n.code}')" class="px-2 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[10px] font-bold transition">
-                                    GET {code}
-                                </button>
-                                <button onclick="apiDeleteNote('${n.code}')" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-[10px] font-bold transition">
-                                    DELETE
-                                </button>
+                            <span class="mono text-[10px] text-slate-400">${showTrashBin ? 'Suppr: ' + n.deletedAt : n.updatedAt}</span>
+                            <div class="flex items-center gap-1">
+                                ${actionsHtml}
                             </div>
                         </div>
                     </div>
@@ -1122,19 +1681,13 @@
             }).join('');
         }
 
-        // Glossary Logic
-        let selectedGlossaryCat = 'TOUS';
-
         function renderGlossaryCategories() {
-            const cats = ['TOUS', ...new Set(GLOSSARY_DATA.map(item => item.category))];
-            document.getElementById('glossaryCategories').innerHTML = cats.map(c => {
-                const active = c === selectedGlossaryCat;
-                return `
-                    <button onclick="selectGlossaryCat('${escapeHtml(c)}')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition border ${active ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'}">
-                        ${escapeHtml(c)}
-                    </button>
-                `;
-            }).join('');
+            const cats = ['TOUS', ...new Set(GLOSSARY_DATA.map(g => g.category))];
+            document.getElementById('glossaryCategories').innerHTML = cats.map(c => `
+                <button onclick="selectGlossaryCat('${escapeHtml(c)}')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${selectedGlossaryCat === c ? 'bg-indigo-600 text-white shadow-xs' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">
+                    ${escapeHtml(c)}
+                </button>
+            `).join('');
         }
 
         function selectGlossaryCat(cat) {
@@ -1144,36 +1697,51 @@
         }
 
         function renderGlossary() {
-            const query = (document.getElementById('glossarySearch').value || '').toLowerCase();
+            const search = (document.getElementById('glossarySearchInput')?.value || '').toLowerCase().trim();
             const filtered = GLOSSARY_DATA.filter(item => {
                 const matchCat = selectedGlossaryCat === 'TOUS' || item.category === selectedGlossaryCat;
-                const matchText = item.term.toLowerCase().includes(query) ||
-                                  item.shortRole.toLowerCase().includes(query) ||
-                                  item.explanation.toLowerCase().includes(query);
-                return matchCat && matchText;
+                const matchTxt = !search ||
+                    item.term.toLowerCase().includes(search) ||
+                    item.shortRole.toLowerCase().includes(search) ||
+                    item.explanation.toLowerCase().includes(search);
+                return matchCat && matchTxt;
             });
 
             document.getElementById('glossaryCountBadge').textContent = GLOSSARY_DATA.length;
-            const grid = document.getElementById('glossaryGrid');
-
-            if (filtered.length === 0) {
-                grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center text-xs text-slate-500">Aucun terme trouvé pour "${escapeHtml(query)}".</div>`;
-                return;
-            }
-
-            grid.innerHTML = filtered.map(item => `
-                <article id="card-${item.id}" class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs hover:shadow-md transition flex flex-col justify-between animate-fade-up">
-                    <div>
-                        <div class="flex items-center justify-between gap-2 mb-2">
-                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${item.badgeColor}">${escapeHtml(item.category)}</span>
+            document.getElementById('glossaryGrid').innerHTML = filtered.map(item => `
+                <article id="term-${item.id}" class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs flex flex-col justify-between gap-3 animate-fade-up">
+                    <div class="space-y-2.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full ${item.badgeColor}">${escapeHtml(item.category)}</span>
                         </div>
-                        <h3 class="text-sm font-extrabold text-slate-900 mono mb-1">${escapeHtml(item.term)}</h3>
-                        <p class="text-xs font-semibold text-indigo-700 mb-2">${escapeHtml(item.shortRole)}</p>
-                        <p class="text-xs text-slate-600 leading-relaxed mb-3">${escapeHtml(item.explanation)}</p>
+                        <h3 class="text-sm font-extrabold text-slate-900 mono">${escapeHtml(item.term)}</h3>
+                        <p class="text-xs font-semibold text-indigo-700">${escapeHtml(item.shortRole)}</p>
+                        <p class="text-xs text-slate-600 leading-relaxed">${escapeHtml(item.explanation)}</p>
+                        <div class="bg-emerald-50/80 border border-emerald-200 rounded-xl p-2.5 text-[11px] text-emerald-950 leading-relaxed">
+                            <strong class="block text-emerald-800 mb-0.5">🎤 Réponse simple en entretien :</strong>
+                            ${escapeHtml(item.interviewPitch)}
+                        </div>
                     </div>
                     <pre class="bg-slate-900 text-sky-300 rounded-xl p-2.5 mono text-[10.5px] overflow-x-auto leading-relaxed">${escapeHtml(item.code)}</pre>
                 </article>
             `).join('');
+        }
+
+        function openQuickTerm(termId) {
+            switchTab('glossary');
+            selectedGlossaryCat = 'TOUS';
+            renderGlossaryCategories();
+            const input = document.getElementById('glossarySearchInput');
+            if (input) input.value = '';
+            renderGlossary();
+            setTimeout(() => {
+                const el = document.getElementById(`term-${termId}`);
+                if (el) {
+                    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    el.classList.add('ring-4', 'ring-indigo-400');
+                    setTimeout(() => el.classList.remove('ring-4', 'ring-indigo-400'), 1800);
+                }
+            }, 80);
         }
 
         function renderPitfalls() {
@@ -1192,28 +1760,254 @@
             `).join('');
         }
 
+        function renderInterviewCategories() {
+            const cats = ['TOUTES', ...new Set(INTERVIEW_QA_DATA.map(q => q.category))];
+            document.getElementById('interviewCategories').innerHTML = cats.map(c => `
+                <button onclick="selectInterviewCat('${escapeHtml(c)}')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${selectedInterviewCat === c ? 'bg-indigo-600 text-white shadow-xs' : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50'}">
+                    ${escapeHtml(c)}
+                </button>
+            `).join('');
+        }
+
+        function selectInterviewCat(cat) {
+            selectedInterviewCat = cat;
+            renderInterviewCategories();
+            renderInterviewCards();
+        }
+
+        function toggleInterviewAnswer(id) {
+            if (revealedQuestions.has(id)) revealedQuestions.delete(id);
+            else revealedQuestions.add(id);
+            renderInterviewCards();
+        }
+
+        function toggleAllInterviewAnswers(reveal) {
+            if (reveal) {
+                INTERVIEW_QA_DATA.forEach(q => revealedQuestions.add(q.id));
+            } else {
+                revealedQuestions.clear();
+            }
+            renderInterviewCards();
+        }
+
+        function renderInterviewCards() {
+            const filtered = INTERVIEW_QA_DATA.filter(q =>
+                selectedInterviewCat === 'TOUTES' || q.category === selectedInterviewCat
+            );
+
+            document.getElementById('interviewGrid').innerHTML = filtered.map((q, index) => {
+                const isRevealed = revealedQuestions.has(q.id);
+                const levelBadge = q.level === 'Senior'
+                    ? 'bg-purple-100 text-purple-800'
+                    : q.level === 'Intermédiaire'
+                    ? 'bg-indigo-100 text-indigo-800'
+                    : 'bg-sky-100 text-sky-800';
+
+                return `
+                    <article class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs flex flex-col justify-between gap-3 animate-fade-up">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-2.5">
+                                <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700">${escapeHtml(q.category)}</span>
+                                <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full ${levelBadge}">Niveau : ${escapeHtml(q.level)}</span>
+                            </div>
+
+                            <h3 class="text-sm font-extrabold text-slate-900 leading-snug mb-3">
+                                <span class="text-indigo-600 mr-1">Q${index + 1}.</span> ${escapeHtml(q.question)}
+                            </h3>
+
+                            ${isRevealed ? `
+                                <div class="bg-emerald-50/80 border border-emerald-200 rounded-xl p-3.5 text-xs text-slate-800 leading-relaxed space-y-2.5 animate-fade-up">
+                                    <div class="font-bold text-emerald-900 flex items-center gap-1.5">
+                                        <span>✅ Réponse simple &amp; structurée :</span>
+                                    </div>
+                                    <p>${escapeHtml(q.simpleAnswer)}</p>
+                                    <div class="pt-2 border-t border-emerald-200/70 flex flex-wrap items-center gap-1.5">
+                                        <span class="text-[10px] font-bold text-emerald-800 mr-1">Mots-clés :</span>
+                                        ${q.keywords.map(kw => `<span class="mono text-[10px] font-semibold px-2 py-0.5 rounded bg-white text-emerald-800 border border-emerald-200">${escapeHtml(kw)}</span>`).join('')}
+                                    </div>
+                                </div>
+                            ` : `
+                                <div class="bg-slate-50 border border-dashed border-slate-300 rounded-xl p-4 text-center text-xs text-slate-500">
+                                    Essayez de formuler votre réponse à voix haute, puis cliquez ci-dessous pour comparer.
+                                </div>
+                            `}
+                        </div>
+
+                        <div class="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                            <button onclick="toggleInterviewAnswer('${q.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${isRevealed ? 'bg-slate-100 text-slate-700 hover:bg-slate-200' : 'bg-indigo-600 text-white hover:bg-indigo-700 shadow-xs'}">
+                                ${isRevealed ? '🙈 Masquer la réponse' : '👁️ Voir la réponse simple'}
+                            </button>
+                            ${q.demoAction ? `
+                                <button onclick="triggerInterviewDemo('${q.demoAction}')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition">
+                                    ▶ Tester dans le Simulateur
+                                </button>
+                            ` : ''}
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        function triggerInterviewDemo(actionType) {
+            switchTab('simulator');
+            if (actionType === 'GET_ALL') {
+                apiGetAllNotes();
+            } else if (actionType === 'GET_ONE') {
+                const active = h2Notes.find(n => n.deletedAt === null);
+                if (active) apiGetNoteByCode(active.code);
+            } else if (actionType === 'REDIS_FALLBACK') {
+                if (redisOnline) toggleRedisServer();
+                apiGetAllNotes();
+            } else if (actionType === 'CREATE_EVICT') {
+                document.getElementById('inputTitle').value = 'Démo Entretien';
+                document.getElementById('inputDesc').value = 'Test @CacheEvict sur Redis';
+                handleCreateNote(new Event('submit'));
+            } else if (actionType === 'TEST_400') {
+                simulateValidationError();
+            } else if (actionType === 'TEST_404') {
+                simulateNotFoundError();
+            }
+        }
+
+        /* =====================================================================
+         * 7C. MOCK INTERVIEW TIMER & ROADMAP RENDERER
+         * ===================================================================== */
+        let mockState = { active: false, questions: [], idx: 0, secondsLeft: 60, showAnswer: false, score: 0, timerId: null };
+
+        function startMockInterview() {
+            stopMockTimer();
+            const shuffled = [...INTERVIEW_QA_DATA].sort(() => Math.random() - 0.5).slice(0, 5);
+            mockState = { active: true, questions: shuffled, idx: 0, secondsLeft: 60, showAnswer: false, score: 0, timerId: null };
+            const panel = document.getElementById('mockInterviewPanel');
+            panel.classList.remove('hidden');
+            renderMockInterviewPanel();
+            mockState.timerId = setInterval(() => {
+                mockState.secondsLeft--;
+                if (mockState.secondsLeft <= 0) {
+                    mockState.secondsLeft = 0;
+                    mockState.showAnswer = true;
+                    stopMockTimer();
+                }
+                renderMockInterviewPanel();
+            }, 1000);
+        }
+
+        function stopMockTimer() {
+            if (mockState.timerId) {
+                clearInterval(mockState.timerId);
+                mockState.timerId = null;
+            }
+        }
+
+        function closeMockInterview() {
+            stopMockTimer();
+            mockState.active = false;
+            document.getElementById('mockInterviewPanel').classList.add('hidden');
+        }
+
+        function revealMockAnswer() {
+            stopMockTimer();
+            mockState.showAnswer = true;
+            renderMockInterviewPanel();
+        }
+
+        function nextMockQuestion(gotIt) {
+            if (gotIt) mockState.score++;
+            if (mockState.idx + 1 >= mockState.questions.length) {
+                stopMockTimer();
+                document.getElementById('mockInterviewPanel').innerHTML = `
+                    <div class="text-center py-4 space-y-3">
+                        <div class="text-2xl">🏆</div>
+                        <h3 class="text-base font-extrabold text-slate-900">Entretien Blanc Terminé ! Score : ${mockState.score} / ${mockState.questions.length}</h3>
+                        <p class="text-xs text-slate-600">Vous êtes prêt à expliquer votre architecture Spring Boot + Redis + Angular 22 avec clarté.</p>
+                        <div class="flex justify-center gap-2">
+                            <button onclick="startMockInterview()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">Recommencer</button>
+                            <button onclick="closeMockInterview()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Fermer</button>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+            mockState.idx++;
+            mockState.secondsLeft = 60;
+            mockState.showAnswer = false;
+            renderMockInterviewPanel();
+            stopMockTimer();
+            mockState.timerId = setInterval(() => {
+                mockState.secondsLeft--;
+                if (mockState.secondsLeft <= 0) {
+                    mockState.secondsLeft = 0;
+                    mockState.showAnswer = true;
+                    stopMockTimer();
+                }
+                renderMockInterviewPanel();
+            }, 1000);
+        }
+
+        function renderMockInterviewPanel() {
+            const q = mockState.questions[mockState.idx];
+            if (!q) return;
+            const pct = Math.round((mockState.secondsLeft / 60) * 100);
+            const barColor = mockState.secondsLeft > 20 ? 'bg-emerald-500' : mockState.secondsLeft > 10 ? 'bg-amber-500' : 'bg-rose-500';
+            document.getElementById('mockInterviewPanel').innerHTML = `
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <span class="text-xs font-extrabold text-amber-800 uppercase tracking-wider">⏱️ Question ${mockState.idx + 1} / ${mockState.questions.length} — ${escapeHtml(q.category)}</span>
+                    <div class="flex items-center gap-3">
+                        <span class="mono text-xs font-extrabold px-2.5 py-1 rounded-lg ${mockState.secondsLeft <= 10 ? 'bg-rose-100 text-rose-700' : 'bg-slate-100 text-slate-800'}">${mockState.secondsLeft}s restantes</span>
+                        <button onclick="closeMockInterview()" class="text-xs text-slate-400 hover:text-slate-700">✕ Quitter</button>
+                    </div>
+                </div>
+                <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden mb-3">
+                    <div class="h-full ${barColor} transition-all duration-500" style="width: ${pct}%"></div>
+                </div>
+                <h3 class="text-sm sm:text-base font-extrabold text-slate-900 mb-3">${escapeHtml(q.question)}</h3>
+                ${mockState.showAnswer ? `
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 text-xs text-slate-800 leading-relaxed mb-3">
+                        <strong class="text-emerald-900 block mb-1">✅ Réponse attendue :</strong>
+                        ${escapeHtml(q.simpleAnswer)}
+                    </div>
+                    <div class="flex flex-wrap items-center justify-end gap-2">
+                        <button onclick="nextMockQuestion(false)" class="px-3.5 py-1.5 rounded-xl bg-amber-100 text-amber-900 text-xs font-bold hover:bg-amber-200">À revoir →</button>
+                        <button onclick="nextMockQuestion(true)" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700">✓ Maîtrisé →</button>
+                    </div>
+                ` : `
+                    <button onclick="revealMockAnswer()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">
+                        J'ai répondu — Comparer avec la réponse modèle
+                    </button>
+                `}
+            `;
+        }
+
+        function renderRoadmap() {
+            document.getElementById('roadmapGrid').innerHTML = ROADMAP_DATA.map(item => `
+                <article class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs flex flex-col justify-between gap-3">
+                    <div>
+                        <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full ${item.badgeColor}">${escapeHtml(item.badge)}</span>
+                        <h3 class="text-sm font-extrabold text-slate-900 mt-2 mb-1">${escapeHtml(item.title)}</h3>
+                        <p class="text-xs text-slate-600 leading-relaxed">${escapeHtml(item.why)}</p>
+                    </div>
+                    <pre class="bg-slate-900 text-emerald-300 rounded-xl p-2.5 mono text-[10.5px] overflow-x-auto leading-relaxed">${escapeHtml(item.code)}</pre>
+                </article>
+            `).join('');
+        }
+
         /* =====================================================================
          * 8. NAVIGATION & UTILITIES
          * ===================================================================== */
         function switchTab(tabName) {
-            ['simulator', 'glossary', 'pitfalls'].forEach(t => {
-                document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tabName);
-                const btn = document.getElementById(`tab-${t}`);
-                if (t === tabName) {
-                    btn.className = 'px-3.5 py-2 rounded-lg text-xs font-bold transition bg-white text-indigo-700 shadow-xs';
-                } else {
-                    btn.className = 'px-3.5 py-2 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900';
+            ['simulator', 'glossary', 'pitfalls', 'interview', 'roadmap'].forEach(t => {
+                const viewEl = document.getElementById(`view-${t}`);
+                const btnEl = document.getElementById(`tab-${t}`);
+                if (viewEl) viewEl.classList.toggle('hidden', t !== tabName);
+                if (btnEl) {
+                    if (t === tabName) {
+                        btnEl.className = 'px-3.5 py-2 rounded-lg text-xs font-bold transition bg-white text-indigo-700 shadow-xs';
+                    } else {
+                        btnEl.className = 'px-3.5 py-2 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900';
+                    }
                 }
             });
-        }
-
-        // Clicking a pipeline node jumps straight to its glossary explanation inside the banner
-        function openQuickTerm(termId) {
-            const item = GLOSSARY_DATA.find(g => g.id === termId);
-            if (!item) return;
-            document.getElementById('actionExplainTitle').textContent = `Définition : ${item.term} — ${item.shortRole}`;
-            document.getElementById('actionExplainText').textContent = item.explanation;
-            showToast(`Explication affichée pour ${item.term}`, 'bg-indigo-400');
+            if (tabName === 'roadmap') updateActuatorMetrics();
         }
 
         function copyLastJson() {
@@ -1231,11 +2025,14 @@
             renderGlossaryCategories();
             renderGlossary();
             renderPitfalls();
+            renderInterviewCategories();
+            renderInterviewCards();
+            renderRoadmap();
             addLog('INFO', 'Application Spring Boot "Note" démarrée sur le port 8082 (H2 + Redis Ready).');
             addLog('INFO', 'DatabaseInitializer (CommandLineRunner) -> 3 notes initiales insérées dans H2.');
             apiGetAllNotes();
+            updateActuatorMetrics();
 
-            // Live 1-second timer to update Redis TTL countdown badges
             setInterval(renderRedisKeys, 1000);
         };
     </script>
