@@ -103,7 +103,7 @@
                     🚀 Simulateur Live
                 </button>
                 <button onclick="switchTab('glossary')" id="tab-glossary" class="px-3.5 py-2 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900">
-                    📚 Glossaire (<span id="glossaryCountBadge">18</span> termes)
+                    📚 Glossaire (<span id="glossaryCountBadge">19</span> termes)
                 </button>
                 <button onclick="switchTab('pitfalls')" id="tab-pitfalls" class="px-3.5 py-2 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900">
                     ⚠️ Pièges &amp; Fixes
@@ -149,6 +149,18 @@
                 <button onclick="apiGetAllNotes()" class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-xs transition">
                     GET /api/notes
                 </button>
+                <button onclick="openFeatureGuide('redis', true)" class="px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold shadow-xs transition">
+                    ⚡ Guide Cache Redis
+                </button>
+                <button onclick="simulateMcpToolCall()" class="px-3 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-semibold shadow-xs transition">
+                    🤖 MCP Tool Call
+                </button>
+                <button onclick="simulateSpringCloudCall()" class="px-3 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-700 text-white text-xs font-semibold shadow-xs transition">
+                    ☁️ Spring Cloud
+                </button>
+                <button onclick="simulateSpringAiCall()" class="px-3 py-2 rounded-xl bg-fuchsia-600 hover:bg-fuchsia-700 text-white text-xs font-semibold shadow-xs transition">
+                    ✨ Spring AI
+                </button>
                 <button onclick="runStressTest()" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-xs transition">
                     ⚡ Stress Test (50 req)
                 </button>
@@ -175,6 +187,35 @@
             </div>
             <div id="stressBenchmarkContent" class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
             </div>
+        </section>
+
+        <!-- Universal Step-by-Step Implementation Guide Panel (Redis, MCP, @Valid, 404, Pageable) -->
+        <section id="featureGuideBox" class="hidden bg-white rounded-2xl border-2 border-indigo-300 p-4 sm:p-5 shadow-sm animate-fade-up">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-200">
+                <div class="flex items-center gap-2.5">
+                    <span id="guideHeaderIcon" class="w-8 h-8 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-sm shadow-xs">⚡</span>
+                    <div>
+                        <span id="guideHeaderSubtitle" class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-700 block">Guide d'Implémentation Spring Boot</span>
+                        <h3 id="guideHeaderTitle" class="text-sm font-extrabold text-slate-900">Étapes d'installation et modifications des classes</h3>
+                    </div>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <button onclick="openFeatureGuide('redis')" id="guide-switch-redis" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-100 text-amber-900 transition">⚡ Redis</button>
+                    <button onclick="openFeatureGuide('mcp')" id="guide-switch-mcp" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">🤖 MCP</button>
+                    <button onclick="openFeatureGuide('springcloud')" id="guide-switch-springcloud" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">☁️ Spring Cloud</button>
+                    <button onclick="openFeatureGuide('springai')" id="guide-switch-springai" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">✨ Spring AI</button>
+                    <button onclick="openFeatureGuide('validation')" id="guide-switch-validation" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">✅ @Valid (400)</button>
+                    <button onclick="openFeatureGuide('notfound')" id="guide-switch-notfound" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">🔍 404 UUID</button>
+                    <button onclick="openFeatureGuide('pageable')" id="guide-switch-pageable" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">📄 Pageable</button>
+                    <button onclick="document.getElementById('featureGuideBox').classList.add('hidden')" class="ml-1 px-2.5 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-xs font-bold text-slate-700 transition">✕</button>
+                </div>
+            </div>
+
+            <!-- Step Selector Tabs -->
+            <div id="guideStepTabs" class="flex flex-wrap gap-2 mb-3"></div>
+
+            <!-- Step Detail Content -->
+            <div id="guideStepDetailContent" class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start"></div>
         </section>
 
         <!-- Architecture Visual Pipeline -->
@@ -334,7 +375,12 @@
                     </div>
 
                     <div id="paginationBar" class="mt-3 pt-2.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-[11px]">
-                        <span class="mono text-slate-500" id="pageableInfoLabel">Pageable: ?page=0&amp;size=4 (Total: 3)</span>
+                        <div class="flex items-center gap-2">
+                            <span class="mono text-slate-500" id="pageableInfoLabel">Pageable: ?page=0&amp;size=4 (Total: 3)</span>
+                            <button onclick="openFeatureGuide('pageable')" class="px-2 py-0.5 rounded bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold border border-indigo-200 transition">
+                                📖 Code Pageable
+                            </button>
+                        </div>
                         <div class="flex items-center gap-1.5">
                             <button onclick="changePage(-1)" id="btnPrevPage" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 font-bold text-slate-700 disabled:opacity-40">
                                 ← Préc.
@@ -682,6 +728,36 @@
                 interviewPitch: '« Dans une API REST moderne, on évite les sessions serveur (Stateless). Le client s\'authentifie une fois, reçoit un token JWT signé, puis le renvoie dans le header Authorization: Bearer à chaque requête. »',
                 explanation: 'Architecture prête à être activée : JwtAuthenticationFilter, SecurityContextHolder, rôles USER/ADMIN et gestion 401/403 au format HttpResponse.',
                 code: 'Authorization: Bearer eyJhbGciOiJIUzI1NiJ9...'
+            },
+            {
+                id: 'mcp-server',
+                term: 'MCP (Model Context Protocol) & @Tool',
+                category: 'IA & Observabilité',
+                badgeColor: 'bg-violet-100 text-violet-800',
+                shortRole: 'Expose votre NoteService comme des outils appelables par un agent IA.',
+                interviewPitch: '« Grâce à Spring AI et au protocole MCP, j\'ai exposé les méthodes de mon NoteService avec l\'annotation @Tool : un assistant IA peut ainsi rechercher ou créer des notes en langage naturel tout en réutilisant mon cache Redis et ma couche métier existante. »',
+                explanation: 'Le Model Context Protocol (MCP) standardise la connexion entre un LLM (client MCP) et une application métier (serveur MCP via SSE/HTTP). Spring AI transforme automatiquement les méthodes annotées @Tool en schéma JSON compréhensible par le modèle.',
+                code: '@Tool(description = "Rechercher des notes par mot-clé")\npublic HttpResponse<NoteResponse> searchNotesTool(String keyword) {\n    return noteService.searchNotes(keyword);\n}'
+            },
+            {
+                id: 'spring-cloud',
+                term: 'Spring Cloud (Gateway, Eureka & Resilience4j)',
+                category: 'Cloud & Microservices',
+                badgeColor: 'bg-cyan-100 text-cyan-800',
+                shortRole: 'Orchestre le routage, la découverte de services et la résilience entre microservices.',
+                interviewPitch: '« Avec Spring Cloud, mon service Note s\'enregistre dynamiquement sur Eureka, passe derrière une API Gateway qui gère le routage et le Rate Limiting, et utilise Resilience4j (@CircuitBreaker) pour éviter les pannes en cascade. »',
+                explanation: 'Spring Cloud fournit les briques distribuées : Eureka Client pour l\'enregistrement dynamique, Spring Cloud Gateway pour le point d\'entrée unique (lb://note-service), Config Server pour externaliser les .properties, et Resilience4j pour les Circuit Breakers.',
+                code: '@CircuitBreaker(name = "noteService", fallbackMethod = "fallbackNotes")\npublic HttpResponse<NoteResponse> getAllNotes() { ... }'
+            },
+            {
+                id: 'spring-ai',
+                term: 'Spring AI (ChatClient & Structured Output)',
+                category: 'IA & Observabilité',
+                badgeColor: 'bg-fuchsia-100 text-fuchsia-800',
+                shortRole: 'Intègre un modèle LLM (OpenAI, Ollama, Gemini) directement dans vos services Java.',
+                interviewPitch: '« J\'utilise l\'API fluide ChatClient de Spring AI avec le Structured Output (.entity()) pour analyser automatiquement le texte d\'une note, générer un résumé et suggérer sa priorité HIGH, MEDIUM ou LOW sous forme de DTO Java typé. »',
+                explanation: 'Spring AI offre une abstraction portable (ChatClient) permettant de changer de fournisseur IA (Ollama local ou OpenAI/Gemini) par simple configuration, tout en convertissant la réponse du LLM directement en record/DTO Java.',
+                code: 'NoteAiSuggestion res = chatClient.prompt()\n    .user("Analyse cette note : " + text)\n    .call().entity(NoteAiSuggestion.class);'
             }
         ];
 
@@ -760,6 +836,33 @@
                 simpleAnswer: 'J\'applique la même séparation des responsabilités qu\'en backend : des interfaces TypeScript miroirs de mes DTOs Java, un NoteService injectable utilisant HttpClient pour les appels REST, et des Standalone Components qui utilisent les Signals pour mettre à jour l\'affichage automatiquement.',
                 keywords: ['Standalone Components', 'Signals', 'HttpClient', 'CorsConfig'],
                 demoAction: 'GET_ALL'
+            },
+            {
+                id: 'qa-mcp',
+                category: 'IA & MCP',
+                level: 'Senior',
+                question: 'Comment peux-tu connecter ton microservice Note à un assistant IA via MCP (Model Context Protocol) ?',
+                simpleAnswer: 'En ajoutant Spring AI MCP Server et en annotant une classe NoteMcpTools avec @Tool. Cela expose nos méthodes de service (recherche, création, filtrage) en JSON-RPC/SSE : l\'assistant IA peut alors piloter nos notes en langage naturel tout en bénéficiant de notre cache Redis et de nos validations métier.',
+                keywords: ['Model Context Protocol (MCP)', 'Spring AI', '@Tool', 'Réutilisation NoteService'],
+                demoAction: 'MCP_DEMO'
+            },
+            {
+                id: 'qa-spring-cloud',
+                category: 'Cloud & Microservices',
+                level: 'Senior',
+                question: 'Comment intégrerais-tu ce microservice Note dans une architecture Spring Cloud complète ?',
+                simpleAnswer: 'J\'ajouterais Eureka Client pour l\'enregistrement dynamique du service, Spring Cloud Gateway comme point d\'entrée unique (routage lb://note-service et Rate Limiting), Spring Cloud Config pour centraliser les propriétés, et Resilience4j (@CircuitBreaker) pour garantir un mode dégradé en cas de surcharge.',
+                keywords: ['Eureka Discovery', 'Spring Cloud Gateway', 'Resilience4j', 'Config Server'],
+                demoAction: 'CLOUD_DEMO'
+            },
+            {
+                id: 'qa-spring-ai',
+                category: 'IA & MCP',
+                level: 'Intermédiaire',
+                question: 'Quelle est la différence entre Spring AI (ChatClient) et MCP dans ton application ?',
+                simpleAnswer: 'Avec Spring AI ChatClient, c\'est mon application Spring Boot qui appelle un LLM (ex: pour résumer une note ou suggérer automatiquement sa priorité Level en JSON typé). Avec MCP, c\'est l\'inverse : j\'expose mes méthodes @Tool pour qu\'un agent IA externe puisse piloter mon microservice.',
+                keywords: ['ChatClient', 'Structured Output (.entity)', 'Ollama / OpenAI', 'MCP vs ChatClient'],
+                demoAction: 'AI_DEMO'
             }
         ];
 
@@ -846,6 +949,27 @@
                 title: '6. Recherche RxJS (debounceTime) & HttpInterceptorFn',
                 why: 'Attend 300ms après la frappe avant d\'appeler /search (évite le spam réseau) et centralise la gestion des erreurs HTTP 400/404 dans un intercepteur unique.',
                 code: 'search$.pipe(debounceTime(300), distinctUntilChanged(), switchMap(...))'
+            },
+            {
+                badge: 'IA & Agents • Spring AI',
+                badgeColor: 'bg-violet-100 text-violet-800',
+                title: '7. Serveur MCP (Model Context Protocol) avec @Tool',
+                why: 'Permet à un agent IA (Claude, Cursor, IntelliJ AI) d\'interroger et créer des notes via NoteService sans dupliquer la logique métier ni contourner Redis.',
+                code: '@Tool(description = "Créer une note")\npublic HttpResponse<NoteResponse> createNoteTool(String title, String desc, Level level) { ... }'
+            },
+            {
+                badge: 'Microservices • Spring Cloud',
+                badgeColor: 'bg-cyan-100 text-cyan-800',
+                title: '8. Spring Cloud (Eureka, API Gateway & Resilience4j)',
+                why: 'Enregistre le service dynamiquement sur Eureka, centralise le routage et le Rate Limiting via Gateway, et protège l\'API avec un Circuit Breaker.',
+                code: '@CircuitBreaker(name = "noteService", fallbackMethod = "fallbackNotes")\npublic HttpResponse<NoteResponse> getAllNotes() { ... }'
+            },
+            {
+                badge: 'IA Générative • Spring AI',
+                badgeColor: 'bg-fuchsia-100 text-fuchsia-800',
+                title: '9. Assistant IA embarqué avec Spring AI ChatClient',
+                why: 'Analyse le contenu d\'une note via ChatClient et retourne un DTO typé (résumé + priorité suggérée HIGH/MEDIUM/LOW) grâce au Structured Output.',
+                code: 'NoteAiSuggestion dto = chatClient.prompt().user(desc).call().entity(NoteAiSuggestion.class);'
             }
         ];
 
@@ -1161,10 +1285,11 @@
                 { angular: 'pipe-active', controller: 'pipe-error', service: 'pipe-dim', redis: 'pipe-dim', h2: 'pipe-dim', response: 'pipe-error' },
                 'POST /api/notes → ❌ 400 BAD_REQUEST (@Valid)',
                 'Validation Bean Validation (@Valid NoteRequest)',
-                '<code>MethodArgumentNotValidException</code> interceptée par <code>GlobalExceptionHandler</code> avant même d\'appeler le Service.',
+                '<code>MethodArgumentNotValidException</code> interceptée par <code>GlobalExceptionHandler</code> avant même d\'appeler le Service. Consultez les <strong>4 étapes de mise en place ci-dessus</strong>.',
                 '« J\'utilise @Valid sur mes DTOs : toute donnée invalide est bloquée dès le Controller et transformée en HttpResponse 400 propre par @RestControllerAdvice. »'
             );
-            showToast('Simulation 400 BAD_REQUEST (@Valid)', 'bg-amber-400');
+            openFeatureGuide('validation', false);
+            showToast('Guide @Valid (4 étapes) + Simulation 400 affichés', 'bg-amber-400');
         }
 
         function simulateNotFoundError(code = '00000000-0000-0000-0000-000000000000') {
@@ -1176,10 +1301,730 @@
                 { angular: 'pipe-active', controller: 'pipe-active', service: 'pipe-active', redis: 'pipe-dim', h2: 'pipe-error', response: 'pipe-error' },
                 'GET /api/notes/{uuid} → ❌ 404 NOT_FOUND',
                 'Exception Métier : NoteNotFoundException',
-                `<code>noteRepository.findByCode(code)</code> a retourné <code>Optional.empty()</code>. <code>GlobalExceptionHandler</code> renvoie un statut 404 structuré.`,
+                `<code>noteRepository.findByCode(code)</code> a retourné <code>Optional.empty()</code>. <code>GlobalExceptionHandler</code> renvoie un statut 404 structuré. Consultez les <strong>4 étapes ci-dessus</strong>.`,
                 '« Lorsque findByCode(UUID) ne trouve rien, je lève une NoteNotFoundException capturée par @ExceptionHandler pour renvoyer un 404 standardisé. »'
             );
-            showToast('Simulation 404 NOT_FOUND (UUID inconnu)', 'bg-rose-400');
+            openFeatureGuide('notfound', false);
+            showToast('Guide Exception 404 (4 étapes) + Simulation affichés', 'bg-rose-400');
+        }
+
+        function simulateMcpToolCall() {
+            const highNotes = h2Notes.filter(n => n.deletedAt === null && n.level === 'HIGH');
+            const mcpRpcResponse = {
+                jsonrpc: '2.0',
+                id: 'mcp-req-101',
+                result: {
+                    toolName: 'getNotesByLevelTool',
+                    arguments: { level: 'HIGH' },
+                    content: buildHttpResponse(highNotes, `${highNotes.length} note(s) HIGH transmise(s) au client MCP`, 200, 'OK')
+                }
+            };
+            displayHttpResponse(200, 'MCP JSON-RPC', mcpRpcResponse);
+            addLog('HIT', `MCP Server (@Tool) -> Client IA a invoqué getNotesByLevelTool(HIGH) via NoteService.`);
+            highlightPipeline(
+                { angular: 'pipe-dim', controller: 'pipe-active', service: 'pipe-hit', redis: 'pipe-hit', h2: 'pipe-active', response: 'pipe-hit' },
+                'MCP @Tool (SSE / JSON-RPC) → 🤖 200 OK',
+                'Exposition MCP (Model Context Protocol via Spring AI)',
+                'Un client IA (Claude / Cursor / Agent) a invoqué <code>@Tool getNotesByLevelTool("HIGH")</code>. Le serveur MCP réutilise directement votre <code>NoteServiceImpl</code> et votre cache Redis ! Consultez les <strong>4 étapes d\'installation ci-dessus</strong>.',
+                '« Avec le protocole MCP et Spring AI, mon microservice devient directement pilotable par un assistant IA via @Tool, sans dupliquer aucune logique métier ni contourner Redis. »'
+            );
+            openFeatureGuide('mcp', false);
+            showToast('Guide MCP (4 étapes) + Appel @Tool affichés !', 'bg-violet-400');
+        }
+
+        function simulateSpringCloudCall() {
+            const activeNotes = h2Notes.filter(n => n.deletedAt === null);
+            const cloudGatewayResponse = {
+                gatewayRoute: 'spring-cloud-gateway (:8080) -> lb://NOTE-SERVICE (:8082)',
+                eurekaInstanceId: 'note-service:192.168.1.15:8082 [UP]',
+                circuitBreakerState: 'CLOSED (0% failure rate)',
+                payload: buildHttpResponse(activeNotes.slice(0, 2), 'Routé via Spring Cloud Gateway + Eureka', 200, 'OK')
+            };
+            displayHttpResponse(200, 'GATEWAY 200 OK', cloudGatewayResponse);
+            addLog('HIT', 'Spring Cloud Gateway -> Routage dynamique lb://NOTE-SERVICE (Eureka) + CircuitBreaker CLOSED.');
+            highlightPipeline(
+                { angular: 'pipe-active', controller: 'pipe-hit', service: 'pipe-hit', redis: 'pipe-hit', h2: 'pipe-active', response: 'pipe-hit' },
+                'Gateway (:8080) → Eureka → NoteService (:8082) → ☁️ 200 OK',
+                'Architecture Distribuée : Spring Cloud (Eureka + Gateway + Resilience4j)',
+                'La requête passe par <strong>Spring Cloud Gateway</strong>, résout l\'instance <code>lb://NOTE-SERVICE</code> via <strong>Eureka Discovery</strong>, et s\'exécute sous la protection de <strong>Resilience4j CircuitBreaker</strong>. Consultez les <strong>4 étapes ci-dessus</strong>.',
+                '« Avec Spring Cloud, mon microservice n\'a plus d\'URL codée en dur : il s\'enregistre sur Eureka, passe derrière une API Gateway avec Rate Limiting Redis et dispose d\'un Circuit Breaker Resilience4j. »'
+            );
+            openFeatureGuide('springcloud', false);
+            showToast('Guide Spring Cloud (4 étapes) + Simulation Gateway affichés !', 'bg-cyan-400');
+        }
+
+        function simulateSpringAiCall() {
+            const aiSuggestion = {
+                detectedSummary: 'Mise en place de la résilience distribuée et du cache mémoire sur le microservice Note.',
+                suggestedLevel: 'HIGH',
+                confidenceScore: 0.96,
+                modelUsed: 'spring-ai-chatclient (gpt-4o-mini / ollama-llama3)'
+            };
+            const aiResponse = buildHttpResponse([aiSuggestion], 'Analyse sémantique effectuée par Spring AI ChatClient', 200, 'OK');
+            displayHttpResponse(200, 'SPRING AI 200 OK', aiResponse);
+            addLog('HIT', 'Spring AI ChatClient -> Structured Output (.entity(NoteAiSuggestion.class)) : priorité HIGH suggérée.');
+            highlightPipeline(
+                { angular: 'pipe-active', controller: 'pipe-active', service: 'pipe-hit', redis: 'pipe-dim', h2: 'pipe-dim', response: 'pipe-hit' },
+                'POST /api/notes/ai/analyze → ✨ Spring AI ChatClient (200 OK)',
+                'Intelligence Artificielle Embarquée : Spring AI ChatClient',
+                '<code>ChatClient</code> envoie le texte brut au LLM et convertit automatiquement la réponse en DTO Java typé <code>NoteAiSuggestion</code> (résumé + priorité <code>HIGH</code>). Consultez les <strong>4 étapes ci-dessus</strong>.',
+                '« Grâce à Spring AI et au Structured Output (.entity()), j\'intègre un LLM directement dans mon service Java pour classifier automatiquement la priorité d\'une note en objet Java typé. »'
+            );
+            openFeatureGuide('springai', false);
+            showToast('Guide Spring AI (4 étapes) + Analyse LLM affichés !', 'bg-fuchsia-400');
+        }
+
+        const FEATURE_GUIDES = {
+            redis: {
+                icon: '⚡',
+                borderColor: 'border-amber-300',
+                iconBg: 'bg-amber-500',
+                accentText: 'text-amber-800',
+                accentBg: 'bg-amber-50/70',
+                accentBorder: 'border-amber-200',
+                activeTabBg: 'bg-amber-600 text-white',
+                inactiveTabBg: 'bg-amber-50 text-amber-900 hover:bg-amber-100',
+                subtitle: 'Spring Data Redis + Spring Cache + Tolérance aux pannes',
+                title: 'Guide Étape par Étape : Installer et Configurer le Cache Redis',
+                steps: [
+                    {
+                        tabLabel: 'Étape 1 : Packages Maven (pom.xml)',
+                        badge: 'Étape 1 / 4 • Dépendances Maven',
+                        title: 'Installer spring-boot-starter-data-redis ET spring-boot-starter-cache',
+                        summary: 'Le starter Redis installe le client Lettuce, tandis que spring-boot-starter-cache fournit le bean CacheManager indispensable au démarrage de Spring Boot.',
+                        impactedFiles: ['pom.xml', 'Serveur Redis local (docker run -d -p 6379:6379 redis:alpine)'],
+                        code: `<!-- 1. Client Redis (Lettuce) -->
+<dependency>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-data-redis</artifactId>
+</dependency>
+
+<!-- 2. Gestionnaire de Cache (Évite l'erreur "CacheManager bean not found") -->
+<dependency>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-cache</artifactId>
+</dependency>`
+                    },
+                    {
+                        tabLabel: 'Étape 2 : application.properties',
+                        badge: 'Étape 2 / 4 • Configuration Connexion & TTL',
+                        title: 'Configurer l\'hôte Redis (6379) et la durée de vie (60s)',
+                        summary: 'Définissez l\'adresse du serveur Redis, le type de cache et le TTL (Time-To-Live) de 60000 ms pour expirer automatiquement les données en mémoire.',
+                        impactedFiles: ['src/main/resources/application.properties'],
+                        code: `# ==========================================
+# CONFIGURATION REDIS & SPRING CACHE
+# ==========================================
+spring.data.redis.host=localhost
+spring.data.redis.port=6379
+
+spring.cache.type=redis
+spring.cache.redis.time-to-live=60000
+spring.cache.redis.cache-null-values=false`
+                    },
+                    {
+                        tabLabel: 'Étape 3 : RedisConfig & Serializable',
+                        badge: 'Étape 3 / 4 • Bean CacheManager + Fallback H2',
+                        title: 'Créer RedisConfig.java (avec CacheErrorHandler) & Serializable',
+                        summary: '1) HttpResponse et NoteResponse doivent implémenter Serializable. 2) RedisConfig déclare CacheManager et implémente CachingConfigurer pour basculer automatiquement sur H2 si Redis est coupé.',
+                        impactedFiles: [
+                            'NOUVEAU : com/notes/config/RedisConfig.java',
+                            'MODIFIÉ : NoteResponse.java & HttpResponse.java (implements Serializable)'
+                        ],
+                        code: `@Configuration
+@EnableCaching
+@Slf4j
+public class RedisConfig implements CachingConfigurer {
+
+    @Bean
+    public CacheManager cacheManager(RedisConnectionFactory factory) {
+        RedisCacheConfiguration config = RedisCacheConfiguration.defaultCacheConfig()
+                .entryTtl(Duration.ofSeconds(60))
+                .disableCachingNullValues();
+        return RedisCacheManager.builder(factory).cacheDefaults(config).build();
+    }
+
+    @Override
+    public CacheErrorHandler errorHandler() {
+        return new CacheErrorHandler() {
+            @Override
+            public void handleCacheGetError(RuntimeException ex, Cache cache, Object key) {
+                log.warn("Redis indisponible -> Bascule automatique sur H2");
+            }
+            // + handleCachePutError, handleCacheEvictError, handleCacheClearError
+        };
+    }
+}`
+                    },
+                    {
+                        tabLabel: 'Étape 4 : NoteServiceImpl (@Cacheable)',
+                        badge: 'Étape 4 / 4 • Annotations dans le Service',
+                        title: 'Annoter les lectures (@Cacheable) et nettoyer sur écriture (@Caching)',
+                        summary: 'Placez @Cacheable sur getAllNotes / getNote / getNotesByLevel / searchNotes, et videz le cache avec @CacheEvict / @Caching sur createNote, updateNote et deleteNote.',
+                        impactedFiles: ['MODIFIÉ : com/notes/services/impl/NoteServiceImpl.java'],
+                        code: `@Cacheable(value = "notesList", key = "'all'")
+public HttpResponse<NoteResponse> getAllNotes() { ... }
+
+@Cacheable(value = "noteByCode", key = "#code")
+public HttpResponse<NoteResponse> getNote(UUID code) { ... }
+
+@CacheEvict(value = "notesList", allEntries = true)
+public HttpResponse<NoteResponse> createNote(NoteRequest req) { ... }
+
+@Caching(evict = {
+    @CacheEvict(value = "noteByCode", key = "#code"),
+    @CacheEvict(value = "notesList", allEntries = true)
+})
+public HttpResponse<NoteResponse> updateNote(UUID code, NoteRequest req) { ... }`
+                    }
+                ]
+            },
+            mcp: {
+                icon: '🤖',
+                borderColor: 'border-violet-300',
+                iconBg: 'bg-violet-600',
+                accentText: 'text-violet-800',
+                accentBg: 'bg-violet-50/70',
+                accentBorder: 'border-violet-200',
+                activeTabBg: 'bg-violet-600 text-white',
+                inactiveTabBg: 'bg-violet-50 text-violet-900 hover:bg-violet-100',
+                subtitle: 'Spring AI • Model Context Protocol (MCP Server)',
+                title: 'Guide Étape par Étape : Exposer votre Projet Note en Serveur MCP',
+                steps: [
+                    {
+                        tabLabel: 'Étape 1 : Package Maven (pom.xml)',
+                        badge: 'Étape 1 / 4 • Dépendances Maven',
+                        title: 'Installer le starter Spring AI MCP Server (WebMVC)',
+                        summary: 'Ajoutez le BOM Spring AI dans <dependencyManagement> puis le starter spring-ai-starter-mcp-server-webmvc dans <dependencies>.',
+                        impactedFiles: ['pom.xml (Ajout du BOM Spring AI + starter MCP WebMVC)'],
+                        code: `<dependencyManagement>
+    <dependencies>
+        <dependency>
+            <groupId>org.springframework.ai</groupId>
+            <artifactId>spring-ai-bom</artifactId>
+            <version>1.0.0</version>
+            <type>pom</type>
+            <scope>import</scope>
+        </dependency>
+    </dependencies>
+</dependencyManagement>
+
+<dependency>
+    <groupId>org.springframework.ai</groupId>
+    <artifactId>spring-ai-starter-mcp-server-webmvc</artifactId>
+</dependency>`
+                    },
+                    {
+                        tabLabel: 'Étape 2 : application.properties',
+                        badge: 'Étape 2 / 4 • Configuration Serveur MCP',
+                        title: 'Activer et nommer votre Serveur MCP',
+                        summary: 'Configurez le nom du serveur MCP, sa version et le mode SYNC. Spring AI exposera automatiquement l\'endpoint SSE sur http://localhost:8082/sse.',
+                        impactedFiles: ['src/main/resources/application.properties'],
+                        code: `# ==========================================
+# CONFIGURATION SERVEUR MCP (SPRING AI)
+# ==========================================
+spring.ai.mcp.server.enabled=true
+spring.ai.mcp.server.name=note-management-mcp-server
+spring.ai.mcp.server.version=1.0.0
+spring.ai.mcp.server.type=SYNC
+spring.ai.mcp.server.sse-message-endpoint=/mcp/message`
+                    },
+                    {
+                        tabLabel: 'Étape 3 : NoteMcpTools.java (@Tool)',
+                        badge: 'Étape 3 / 4 • Nouveau Package com.notes.mcp',
+                        title: 'Créer NoteMcpTools.java avec @Tool (Zéro duplication !)',
+                        summary: 'Injectez votre NoteService existant. Chaque méthode annotée @Tool devient une action appelable par un LLM, tout en profitant du cache Redis.',
+                        impactedFiles: [
+                            'NOUVEAU : com/notes/mcp/NoteMcpTools.java',
+                            'INCHANGÉ : NoteServiceImpl.java (réutilisé tel quel !)'
+                        ],
+                        code: `@Component
+@RequiredArgsConstructor
+public class NoteMcpTools {
+
+    private final NoteService noteService;
+
+    @Tool(description = "Filtrer les notes par niveau de priorité (HIGH, MEDIUM, LOW)")
+    public HttpResponse<NoteResponse> getNotesByLevelTool(
+            @ToolParam(description = "Niveau : HIGH, MEDIUM ou LOW") Level level) {
+        return noteService.getNotesByLevel(level);
+    }
+
+    @Tool(description = "Créer une nouvelle note avec titre, description et priorité")
+    public HttpResponse<NoteResponse> createNoteTool(
+            @ToolParam(description = "Titre (3 à 100 caractères)") String title,
+            @ToolParam(description = "Description détaillée") String description,
+            @ToolParam(description = "Priorité : HIGH, MEDIUM ou LOW") Level level) {
+        return noteService.createNote(new NoteRequest(title, description, level));
+    }
+}`
+                    },
+                    {
+                        tabLabel: 'Étape 4 : McpConfig.java & Client IA',
+                        badge: 'Étape 4 / 4 • Enregistrement Bean & Connexion',
+                        title: 'Déclarer ToolCallbackProvider dans McpConfig.java',
+                        summary: 'Enregistrez NoteMcpTools auprès de Spring AI via MethodToolCallbackProvider, puis connectez Claude Desktop, Cursor ou IntelliJ AI sur http://localhost:8082/sse.',
+                        impactedFiles: ['NOUVEAU : com/notes/config/McpConfig.java'],
+                        code: `@Configuration
+public class McpConfig {
+
+    @Bean
+    public ToolCallbackProvider noteToolCallbackProvider(NoteMcpTools noteMcpTools) {
+        return MethodToolCallbackProvider.builder()
+                .toolObjects(noteMcpTools)
+                .build();
+    }
+}`
+                    }
+                ]
+            },
+            springcloud: {
+                icon: '☁️',
+                borderColor: 'border-cyan-300',
+                iconBg: 'bg-cyan-600',
+                accentText: 'text-cyan-800',
+                accentBg: 'bg-cyan-50/70',
+                accentBorder: 'border-cyan-200',
+                activeTabBg: 'bg-cyan-600 text-white',
+                inactiveTabBg: 'bg-cyan-50 text-cyan-900 hover:bg-cyan-100',
+                subtitle: 'Spring Cloud • Eureka Discovery + API Gateway + Resilience4j',
+                title: 'Guide Étape par Étape : Intégrer Spring Cloud dans votre Microservice',
+                steps: [
+                    {
+                        tabLabel: 'Étape 1 : Packages Maven (pom.xml)',
+                        badge: 'Étape 1 / 4 • BOM Spring Cloud & Starters',
+                        title: 'Ajouter spring-cloud-dependencies, Eureka Client et Resilience4j',
+                        summary: 'Importez le BOM Spring Cloud dans <dependencyManagement>, puis ajoutez le client Eureka Discovery et le Circuit Breaker Resilience4j.',
+                        impactedFiles: ['pom.xml (BOM Spring Cloud + Eureka Client + CircuitBreaker)'],
+                        code: `<dependencyManagement>
+    <dependencies>
+        <dependency>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-dependencies</artifactId>
+            <version>2024.0.0</version>
+            <type>pom</type>
+            <scope>import</scope>
+        </dependency>
+    </dependencies>
+</dependencyManagement>
+
+<dependency>
+    <groupId>org.springframework.cloud</groupId>
+    <artifactId>spring-cloud-starter-netflix-eureka-client</artifactId>
+</dependency>
+<dependency>
+    <groupId>org.springframework.cloud</groupId>
+    <artifactId>spring-cloud-starter-circuitbreaker-resilience4j</artifactId>
+</dependency>`
+                    },
+                    {
+                        tabLabel: 'Étape 2 : application.properties',
+                        badge: 'Étape 2 / 4 • Enregistrement Eureka & Resilience4j',
+                        title: 'Configurer le nom du service et les seuils du Circuit Breaker',
+                        summary: 'Définissez spring.application.name=note-service pour qu\'Eureka l\'enregistre, et configurez la fenêtre glissante de Resilience4j.',
+                        impactedFiles: ['src/main/resources/application.properties'],
+                        code: `spring.application.name=note-service
+eureka.client.service-url.defaultZone=http://localhost:8761/eureka/
+eureka.instance.prefer-ip-address=true
+
+# Resilience4j Circuit Breaker
+resilience4j.circuitbreaker.instances.noteService.sliding-window-size=10
+resilience4j.circuitbreaker.instances.noteService.failure-rate-threshold=50
+resilience4j.circuitbreaker.instances.noteService.wait-duration-in-open-state=10s`
+                    },
+                    {
+                        tabLabel: 'Étape 3 : Circuit Breaker dans Service',
+                        badge: 'Étape 3 / 4 • Protection Resilience4j',
+                        title: 'Protéger NoteServiceImpl avec @CircuitBreaker et fallbackMethod',
+                        summary: 'En cas de pic d\'erreurs ou de latence anormale, Resilience4j ouvre le circuit et bascule sur une méthode de secours propre.',
+                        impactedFiles: ['MODIFIÉ : com/notes/services/impl/NoteServiceImpl.java'],
+                        code: `@Override
+@CircuitBreaker(name = "noteService", fallbackMethod = "fallbackGetAllNotes")
+public HttpResponse<NoteResponse> getAllNotes() {
+    // Logique normale (Redis + H2)
+}
+
+public HttpResponse<NoteResponse> fallbackGetAllNotes(Throwable ex) {
+    log.warn("CircuitBreaker ouvert -> Mode dégradé activé : {}", ex.getMessage());
+    return buildResponse(Collections.emptyList(), "Service temporairement en mode dégradé", HttpStatus.SERVICE_UNAVAILABLE);
+}`
+                    },
+                    {
+                        tabLabel: 'Étape 4 : Spring Cloud Gateway',
+                        badge: 'Étape 4 / 4 • Routage & Rate Limiting',
+                        title: 'Router /api/notes/** via Spring Cloud Gateway (lb://note-service)',
+                        summary: 'Dans votre microservice Gateway (port 8080), routez dynamiquement les requêtes vers les instances enregistrées dans Eureka.',
+                        impactedFiles: ['Gateway Service : application.yml'],
+                        code: `spring:
+  cloud:
+    gateway:
+      routes:
+        - id: note-service-route
+          uri: lb://NOTE-SERVICE
+          predicates:
+            - Path=/api/notes/**`
+                    }
+                ]
+            },
+            springai: {
+                icon: '✨',
+                borderColor: 'border-fuchsia-300',
+                iconBg: 'bg-fuchsia-600',
+                accentText: 'text-fuchsia-800',
+                accentBg: 'bg-fuchsia-50/70',
+                accentBorder: 'border-fuchsia-200',
+                activeTabBg: 'bg-fuchsia-600 text-white',
+                inactiveTabBg: 'bg-fuchsia-50 text-fuchsia-900 hover:bg-fuchsia-100',
+                subtitle: 'Spring AI • ChatClient + Structured Output + Ollama / OpenAI',
+                title: 'Guide Étape par Étape : Ajouter l\'IA Générative avec Spring AI',
+                steps: [
+                    {
+                        tabLabel: 'Étape 1 : Package Maven (pom.xml)',
+                        badge: 'Étape 1 / 4 • Starter Spring AI Model',
+                        title: 'Installer spring-ai-starter-model-openai (ou ollama en local)',
+                        summary: 'Grâce à l\'abstraction Spring AI, le code Java reste identique que vous utilisiez OpenAI, Gemini ou un modèle local gratuit avec Ollama.',
+                        impactedFiles: ['pom.xml (BOM Spring AI 1.0.0 + starter modèle)'],
+                        code: `<dependency>
+    <groupId>org.springframework.ai</groupId>
+    <artifactId>spring-ai-starter-model-openai</artifactId>
+</dependency>
+<!-- Alternative 100% locale sans clé API : -->
+<!-- <artifactId>spring-ai-starter-model-ollama</artifactId> -->`
+                    },
+                    {
+                        tabLabel: 'Étape 2 : application.properties',
+                        badge: 'Étape 2 / 4 • Clé API & Paramètres LLM',
+                        title: 'Configurer le modèle et la température dans application.properties',
+                        summary: 'Une température basse (0.2) garantit des classifications déterministes et fiables pour suggérer la priorité HIGH, MEDIUM ou LOW.',
+                        impactedFiles: ['src/main/resources/application.properties'],
+                        code: `spring.ai.openai.api-key=\${OPENAI_API_KEY}
+spring.ai.openai.chat.options.model=gpt-4o-mini
+spring.ai.openai.chat.options.temperature=0.2`
+                    },
+                    {
+                        tabLabel: 'Étape 3 : NoteAiService.java (ChatClient)',
+                        badge: 'Étape 3 / 4 • Structured Output Java',
+                        title: 'Créer NoteAiService avec ChatClient.Builder et .entity()',
+                        summary: 'Spring AI génère automatiquement le JSON Schema de votre record Java NoteAiSuggestion et force le LLM à répondre dans ce format exact.',
+                        impactedFiles: ['NOUVEAU : com/notes/services/NoteAiService.java'],
+                        code: `public record NoteAiSuggestion(String summary, Level suggestedLevel) {}
+
+@Service
+public class NoteAiService {
+    private final ChatClient chatClient;
+
+    public NoteAiService(ChatClient.Builder builder) {
+        this.chatClient = builder.build();
+    }
+
+    public NoteAiSuggestion analyzeNote(String description) {
+        return chatClient.prompt()
+                .system("Tu es un assistant productivité. Résume la note et déduis sa priorité (HIGH, MEDIUM, LOW).")
+                .user(description)
+                .call()
+                .entity(NoteAiSuggestion.class);
+    }
+}`
+                    },
+                    {
+                        tabLabel: 'Étape 4 : Endpoint REST dans NoteController',
+                        badge: 'Étape 4 / 4 • Exposition API',
+                        title: 'Ajouter POST /api/notes/ai/analyze retournant HttpResponse',
+                        summary: 'Exposez l\'analyse IA dans votre contrôleur existant en conservant exactement votre enveloppe standard HttpResponse<NoteAiSuggestion>.',
+                        impactedFiles: ['MODIFIÉ : com/notes/controllers/NoteController.java'],
+                        code: `@PostMapping("/ai/analyze")
+public ResponseEntity<HttpResponse<NoteAiSuggestion>> analyzeNoteWithAi(@RequestBody String text) {
+    NoteAiSuggestion suggestion = noteAiService.analyzeNote(text);
+    return ResponseEntity.ok(HttpResponse.<NoteAiSuggestion>builder()
+            .statusCode(200).httpStatus(HttpStatus.OK)
+            .message("Analyse IA terminée")
+            .data(Collections.singletonList(suggestion))
+            .build());
+}`
+                    }
+                ]
+            },
+            validation: {
+                icon: '✅',
+                borderColor: 'border-amber-300',
+                iconBg: 'bg-amber-600',
+                accentText: 'text-amber-800',
+                accentBg: 'bg-amber-50/70',
+                accentBorder: 'border-amber-200',
+                activeTabBg: 'bg-amber-600 text-white',
+                inactiveTabBg: 'bg-amber-50 text-amber-900 hover:bg-amber-100',
+                subtitle: 'Jakarta Bean Validation (@Valid) + @RestControllerAdvice',
+                title: 'Guide Étape par Étape : Validation des DTOs & Erreur 400 BAD_REQUEST',
+                steps: [
+                    {
+                        tabLabel: 'Étape 1 : Package Maven (pom.xml)',
+                        badge: 'Étape 1 / 4 • Starter Validation',
+                        title: 'Ajouter spring-boot-starter-validation dans pom.xml',
+                        summary: 'Depuis Spring Boot 2.3+, Jakarta Bean Validation (Hibernate Validator) n\'est plus inclus dans starter-web : il faut ajouter ce starter.',
+                        impactedFiles: ['pom.xml'],
+                        code: `<dependency>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-validation</artifactId>
+</dependency>`
+                    },
+                    {
+                        tabLabel: 'Étape 2 : NoteRequest.java',
+                        badge: 'Étape 2 / 4 • Contraintes sur le DTO',
+                        title: 'Annoter les champs de NoteRequest avec @NotBlank, @Size et @NotNull',
+                        summary: 'Définissez vos règles de validation et messages d\'erreur explicites directement sur le DTO d\'entrée.',
+                        impactedFiles: ['com/notes/dtos/NoteRequest.java'],
+                        code: `@Data
+public class NoteRequest {
+    @NotBlank(message = "Le titre est obligatoire")
+    @Size(min = 3, max = 100, message = "Le titre doit contenir entre 3 et 100 caractères")
+    private String title;
+
+    @NotBlank(message = "La description ne peut pas être vide")
+    private String description;
+
+    @NotNull(message = "Le niveau de priorité (HIGH, MEDIUM, LOW) est obligatoire")
+    private Level level;
+}`
+                    },
+                    {
+                        tabLabel: 'Étape 3 : NoteController.java (@Valid)',
+                        badge: 'Étape 3 / 4 • Activation dans le Controller',
+                        title: 'Placer @Valid devant @RequestBody NoteRequest',
+                        summary: 'Sans @Valid dans le Controller, Spring ignore les annotations du DTO ! Avec @Valid, Spring lève MethodArgumentNotValidException dès qu\'un champ échoue.',
+                        impactedFiles: ['com/notes/controllers/NoteController.java'],
+                        code: `@PostMapping
+public ResponseEntity<HttpResponse<NoteResponse>> createNote(
+        @Valid @RequestBody NoteRequest noteRequest) {
+    return ResponseEntity.status(HttpStatus.CREATED).body(noteService.createNote(noteRequest));
+}`
+                    },
+                    {
+                        tabLabel: 'Étape 4 : GlobalExceptionHandler.java',
+                        badge: 'Étape 4 / 4 • Formatage JSON 400',
+                        title: 'Surcharger handleMethodArgumentNotValid dans @RestControllerAdvice',
+                        summary: 'Rassemble tous les messages FieldError et les renvoie proprement dans le champ reason de votre HttpResponse.',
+                        impactedFiles: ['com/notes/exceptions/GlobalExceptionHandler.java'],
+                        code: `@Override
+protected ResponseEntity<Object> handleMethodArgumentNotValid(
+        MethodArgumentNotValidException ex, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
+    String fieldErrorMessage = ex.getBindingResult().getFieldErrors().stream()
+            .map(FieldError::getDefaultMessage)
+            .collect(Collectors.joining(" , "));
+
+    return new ResponseEntity<>(HttpResponse.builder()
+            .reason("Invalid fields: " + fieldErrorMessage)
+            .statusCode(400).httpStatus(HttpStatus.BAD_REQUEST)
+            .timeStamp(LocalDateTime.now().format(formatter)).build(), status);
+}`
+                    }
+                ]
+            },
+            notfound: {
+                icon: '🔍',
+                borderColor: 'border-rose-300',
+                iconBg: 'bg-rose-600',
+                accentText: 'text-rose-800',
+                accentBg: 'bg-rose-50/70',
+                accentBorder: 'border-rose-200',
+                activeTabBg: 'bg-rose-600 text-white',
+                inactiveTabBg: 'bg-rose-50 text-rose-900 hover:bg-rose-100',
+                subtitle: 'Sécurité UUID (@PrePersist) + Exception Métier 404',
+                title: 'Guide Étape par Étape : Identification par UUID & Gestion Erreur 404',
+                steps: [
+                    {
+                        tabLabel: 'Étape 1 : Note.java (@PrePersist)',
+                        badge: 'Étape 1 / 4 • Entité JPA',
+                        title: 'Générer automatiquement un UUID code avant l\'insertion',
+                        summary: 'On garde Long id en interne pour les performances SQL, et on génère un UUID code public dans @PrePersist pour empêcher les failles IDOR.',
+                        impactedFiles: ['com/notes/entities/Note.java'],
+                        code: `@Column(nullable = false, unique = true, updatable = false)
+private UUID code;
+
+@PrePersist
+protected void onCreate() {
+    if (this.code == null) this.code = UUID.randomUUID();
+    this.createdAt = LocalDateTime.now();
+    this.updatedAt = LocalDateTime.now();
+}`
+                    },
+                    {
+                        tabLabel: 'Étape 2 : NoteRepository.java',
+                        badge: 'Étape 2 / 4 • Requête Spring Data JPA',
+                        title: 'Ajouter Optional<Note> findByCode(UUID code)',
+                        summary: 'Spring Data JPA génère automatiquement la requête SELECT * FROM notes WHERE code = ? à partir du nom de la méthode.',
+                        impactedFiles: ['com/notes/repositories/NoteRepository.java'],
+                        code: `public interface NoteRepository extends JpaRepository<Note, Long> {
+    Optional<Note> findByCode(UUID code);
+}`
+                    },
+                    {
+                        tabLabel: 'Étape 3 : NoteNotFoundException & Service',
+                        badge: 'Étape 3 / 4 • Exception Métier',
+                        title: 'Créer NoteNotFoundException et l\'utiliser avec .orElseThrow()',
+                        summary: 'Dans NoteServiceImpl, si findByCode(code) renvoie Optional.empty(), on lève NoteNotFoundException avec le code UUID recherché.',
+                        impactedFiles: [
+                            'NOUVEAU : com/notes/exceptions/NoteNotFoundException.java',
+                            'MODIFIÉ : com/notes/services/impl/NoteServiceImpl.java'
+                        ],
+                        code: `private Note findNoteByCodeOrThrow(UUID code) {
+    return noteRepository.findByCode(code)
+            .orElseThrow(() -> new NoteNotFoundException("Aucune note trouvée avec le code : " + code));
+}`
+                    },
+                    {
+                        tabLabel: 'Étape 4 : GlobalExceptionHandler.java',
+                        badge: 'Étape 4 / 4 • Handler 404 NOT_FOUND',
+                        title: 'Intercepter NoteNotFoundException avec @ExceptionHandler',
+                        summary: 'Transforme automatiquement l\'exception en réponse HTTP 404 NOT_FOUND structurée avec votre wrapper HttpResponse.',
+                        impactedFiles: ['com/notes/exceptions/GlobalExceptionHandler.java'],
+                        code: `@ExceptionHandler(NoteNotFoundException.class)
+public ResponseEntity<HttpResponse<Object>> handleNoteNotFoundException(NoteNotFoundException ex) {
+    return new ResponseEntity<>(HttpResponse.builder()
+            .reason(ex.getMessage())
+            .statusCode(404).httpStatus(HttpStatus.NOT_FOUND)
+            .timeStamp(LocalDateTime.now().format(formatter)).build(), HttpStatus.NOT_FOUND);
+}`
+                    }
+                ]
+            },
+            pageable: {
+                icon: '📄',
+                borderColor: 'border-indigo-300',
+                iconBg: 'bg-indigo-600',
+                accentText: 'text-indigo-800',
+                accentBg: 'bg-indigo-50/70',
+                accentBorder: 'border-indigo-200',
+                activeTabBg: 'bg-indigo-600 text-white',
+                inactiveTabBg: 'bg-indigo-50 text-indigo-900 hover:bg-indigo-100',
+                subtitle: 'Spring Data JPA Pagination (Pageable & Page<T>)',
+                title: 'Guide Étape par Étape : Ajouter la Pagination Pageable sur GET /api/notes',
+                steps: [
+                    {
+                        tabLabel: 'Étape 1 : NoteRepository.java',
+                        badge: 'Étape 1 / 4 • Repository Paginé',
+                        title: 'Utiliser Page<Note> findAll(Pageable pageable)',
+                        summary: 'JpaRepository hérite déjà de PagingAndSortingRepository : findAll(Pageable) et findByLevel(Level, Pageable) génèrent automatiquement LIMIT et OFFSET en SQL.',
+                        impactedFiles: ['com/notes/repositories/NoteRepository.java'],
+                        code: `public interface NoteRepository extends JpaRepository<Note, Long> {
+    Page<Note> findAll(Pageable pageable);
+    Page<Note> findByLevel(Level level, Pageable pageable);
+}`
+                    },
+                    {
+                        tabLabel: 'Étape 2 : NoteService & NoteServiceImpl',
+                        badge: 'Étape 2 / 4 • Cache Redis par Page',
+                        title: 'Mettre en cache chaque page séparément dans Redis',
+                        summary: 'Incluez pageNumber et pageSize dans la clé @Cacheable pour éviter qu\'une page 0 n\'écrase la page 1 dans Redis.',
+                        impactedFiles: ['com/notes/services/NoteService.java', 'com/notes/services/impl/NoteServiceImpl.java'],
+                        code: `@Override
+@Transactional(readOnly = true)
+@Cacheable(value = "notesList", key = "'all_p' + #pageable.pageNumber + '_s' + #pageable.pageSize")
+public HttpResponse<NoteResponse> getAllNotes(Pageable pageable) {
+    Page<NoteResponse> page = noteRepository.findAll(pageable).map(noteMapper::toResponse);
+    return buildResponse(page.getContent(), "Page " + (page.getNumber() + 1) + "/" + page.getTotalPages(), HttpStatus.OK);
+}`
+                    },
+                    {
+                        tabLabel: 'Étape 3 : NoteController.java',
+                        badge: 'Étape 3 / 4 • @PageableDefault',
+                        title: 'Accepter ?page=0&size=4&sort=createdAt,desc dans le Controller',
+                        summary: 'Spring injecte automatiquement l\'objet Pageable depuis les paramètres d\'URL, avec des valeurs par défaut sûres grâce à @PageableDefault.',
+                        impactedFiles: ['com/notes/controllers/NoteController.java'],
+                        code: `@GetMapping
+public ResponseEntity<HttpResponse<NoteResponse>> getAllNotes(
+        @PageableDefault(page = 0, size = 4, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable) {
+    return ResponseEntity.ok(noteService.getAllNotes(pageable));
+}`
+                    },
+                    {
+                        tabLabel: 'Étape 4 : Appel Front-End Angular 22',
+                        badge: 'Étape 4 / 4 • HttpParams Angular',
+                        title: 'Passer page et size depuis NoteService (Angular 22)',
+                        summary: 'Côté Angular, utilisez HttpParams pour envoyer ?page=0&size=4 à votre endpoint Spring Boot.',
+                        impactedFiles: ['src/app/services/note.service.ts (Angular 22)'],
+                        code: `getAllNotes(page = 0, size = 4): Observable<HttpResponse<NoteResponse>> {
+  const params = new HttpParams().set('page', page).set('size', size);
+  return this.http.get<HttpResponse<NoteResponse>>(this.apiUrl, { params });
+}`
+                    }
+                ]
+            }
+        };
+
+        let currentGuideKey = 'redis';
+
+        function openFeatureGuide(featureKey, notify = true) {
+            const guide = FEATURE_GUIDES[featureKey];
+            if (!guide) return;
+            currentGuideKey = featureKey;
+
+            const box = document.getElementById('featureGuideBox');
+            box.className = `bg-white rounded-2xl border-2 ${guide.borderColor} p-4 sm:p-5 shadow-sm animate-fade-up`;
+
+            const iconEl = document.getElementById('guideHeaderIcon');
+            iconEl.className = `w-8 h-8 rounded-xl ${guide.iconBg} text-white flex items-center justify-center font-bold text-sm shadow-xs`;
+            iconEl.textContent = guide.icon;
+
+            const subEl = document.getElementById('guideHeaderSubtitle');
+            subEl.className = `text-[10px] font-extrabold uppercase tracking-wider ${guide.accentText} block`;
+            subEl.textContent = guide.subtitle;
+
+            document.getElementById('guideHeaderTitle').textContent = guide.title;
+
+            // Highlight active feature switcher pill
+            ['redis', 'mcp', 'springcloud', 'springai', 'validation', 'notfound', 'pageable'].forEach(k => {
+                const swBtn = document.getElementById(`guide-switch-${k}`);
+                if (!swBtn) return;
+                if (k === featureKey) {
+                    swBtn.className = `px-2.5 py-1 rounded-lg text-[11px] font-bold ${guide.activeTabBg} shadow-2xs transition`;
+                } else {
+                    swBtn.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+                }
+            });
+
+            // Build step tabs
+            const tabsContainer = document.getElementById('guideStepTabs');
+            tabsContainer.innerHTML = guide.steps.map((st, idx) => `
+                <button onclick="selectFeatureStep(${idx})" id="feature-step-btn-${idx}" class="px-3 py-1.5 rounded-xl text-xs font-bold transition">
+                    ${escapeHtml(st.tabLabel)}
+                </button>
+            `).join('');
+
+            selectFeatureStep(0);
+            if (notify) {
+                showToast(`Guide "${guide.title.replace('Guide Étape par Étape : ', '')}" ouvert`);
+            }
+        }
+
+        function selectFeatureStep(stepIndex) {
+            const guide = FEATURE_GUIDES[currentGuideKey];
+            if (!guide || !guide.steps[stepIndex]) return;
+
+            guide.steps.forEach((_, idx) => {
+                const btn = document.getElementById(`feature-step-btn-${idx}`);
+                if (!btn) return;
+                btn.className = idx === stepIndex
+                    ? `px-3 py-1.5 rounded-xl text-xs font-bold ${guide.activeTabBg} shadow-xs transition`
+                    : `px-3 py-1.5 rounded-xl text-xs font-bold ${guide.inactiveTabBg} transition`;
+            });
+
+            const step = guide.steps[stepIndex];
+            const container = document.getElementById('guideStepDetailContent');
+            container.innerHTML = `
+                <div class="lg:col-span-5 ${guide.accentBg} border ${guide.accentBorder} rounded-xl p-4 space-y-2.5 text-xs">
+                    <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-white ${guide.accentText} border ${guide.accentBorder}">${escapeHtml(step.badge)}</span>
+                    <h4 class="text-sm font-extrabold text-slate-900">${escapeHtml(step.title)}</h4>
+                    <p class="text-slate-700 leading-relaxed">${escapeHtml(step.summary)}</p>
+                    <div class="pt-2 border-t ${guide.accentBorder}">
+                        <span class="text-[10px] font-bold uppercase ${guide.accentText} block mb-1">Fichiers concernés :</span>
+                        <ul class="space-y-1">
+                            ${step.impactedFiles.map(f => `<li class="mono text-[11px] bg-white px-2.5 py-1 rounded-lg border ${guide.accentBorder} text-slate-800">${escapeHtml(f)}</li>`).join('')}
+                        </ul>
+                    </div>
+                </div>
+                <div class="lg:col-span-7">
+                    <pre class="bg-slate-900 text-emerald-300 rounded-xl p-3.5 mono text-[11px] leading-relaxed overflow-x-auto max-h-64">${escapeHtml(step.code)}</pre>
+                </div>
+            `;
         }
 
         function apiGetAllNotes() {
@@ -1866,6 +2711,12 @@
                 simulateValidationError();
             } else if (actionType === 'TEST_404') {
                 simulateNotFoundError();
+            } else if (actionType === 'MCP_DEMO') {
+                simulateMcpToolCall();
+            } else if (actionType === 'CLOUD_DEMO') {
+                simulateSpringCloudCall();
+            } else if (actionType === 'AI_DEMO') {
+                simulateSpringAiCall();
             }
         }
 
