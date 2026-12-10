@@ -90,7 +90,7 @@
                     <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 flex flex-wrap items-center gap-2">
                         Note Microservice Explorer
                         <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">
-                            Spring Boot 3 + Redis + H2 + Angular 22
+                            Spring Boot 3 + Keycloak + Redis + H2 + Angular 22
                         </span>
                     </h1>
                     <p class="text-xs text-slate-500">Prototype interactif de bout en bout &amp; glossaire pédagogique de votre architecture</p>
@@ -103,7 +103,7 @@
                     🚀 Simulateur Live
                 </button>
                 <button onclick="switchTab('glossary')" id="tab-glossary" class="px-3.5 py-2 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900">
-                    📚 Glossaire (<span id="glossaryCountBadge">19</span> termes)
+                    📚 Glossaire (<span id="glossaryCountBadge">20</span> termes)
                 </button>
                 <button onclick="switchTab('pitfalls')" id="tab-pitfalls" class="px-3.5 py-2 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900">
                     ⚠️ Pièges &amp; Fixes
@@ -122,32 +122,49 @@
     <main id="view-simulator" class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 flex-1 flex flex-col gap-5">
 
         <!-- Infrastructure Status Bar -->
-        <section class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm flex flex-wrap items-center justify-between gap-3">
-            <div class="flex flex-wrap items-center gap-3">
-                <!-- Redis Server Toggle -->
-                <div class="flex items-center gap-2.5 bg-slate-50 px-3 py-2 rounded-xl border border-slate-200">
-                    <span id="redisDot" class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                    <div class="text-xs">
-                        <span class="font-bold text-slate-800">Serveur Redis (:6379)</span>
-                        <span id="redisStatusLabel" class="mono text-[11px] text-emerald-700 ml-1.5 font-semibold">EN LIGNE</span>
+        <section class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm flex flex-col gap-3">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <!-- Redis Server Toggle -->
+                    <div class="flex items-center gap-2.5 bg-slate-50 px-3 py-2 rounded-xl border border-slate-200">
+                        <span id="redisDot" class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                        <div class="text-xs">
+                            <span class="font-bold text-slate-800">Redis (:6379)</span>
+                            <span id="redisStatusLabel" class="mono text-[11px] text-emerald-700 ml-1 font-semibold">EN LIGNE</span>
+                        </div>
+                        <button onclick="toggleRedisServer()" id="redisToggleBtn" class="ml-1 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition">
+                            Couper
+                        </button>
                     </div>
-                    <button onclick="toggleRedisServer()" id="redisToggleBtn" class="ml-2 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition">
-                        Couper Redis
-                    </button>
-                </div>
 
-                <!-- H2 Status Badge -->
-                <div class="flex items-center gap-2 bg-slate-50 px-3 py-2 rounded-xl border border-slate-200 text-xs">
-                    <span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span>
-                    <span class="font-semibold text-slate-700">H2 In-Memory</span>
-                    <span class="mono text-[11px] text-slate-500">jdbc:h2:mem:Db_notes</span>
+                    <!-- Keycloak Session / Role Selector -->
+                    <div class="flex items-center gap-2 bg-emerald-50/70 px-3 py-1.5 rounded-xl border border-emerald-200">
+                        <span id="keycloakDot" class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                        <span class="text-xs font-bold text-emerald-950">🔐 Keycloak (:8080)</span>
+                        <select id="keycloakSessionSelect" onchange="changeKeycloakSession(this.value)" class="px-2 py-1 rounded-lg bg-white border border-emerald-300 text-[11px] font-bold text-slate-800 focus:outline-none focus:border-emerald-500">
+                            <option value="ADMIN" selected>JWT Valide (ROLE_ADMIN)</option>
+                            <option value="USER">JWT Valide (ROLE_USER)</option>
+                            <option value="EXPIRED">JWT Expiré (401)</option>
+                            <option value="ANON">Anonyme / Sans Token (401)</option>
+                        </select>
+                    </div>
+
+                    <!-- H2 Status Badge -->
+                    <div class="flex items-center gap-2 bg-slate-50 px-3 py-2 rounded-xl border border-slate-200 text-xs">
+                        <span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span>
+                        <span class="font-semibold text-slate-700">H2</span>
+                        <span class="mono text-[11px] text-slate-500">Db_notes</span>
+                    </div>
                 </div>
             </div>
 
             <!-- Quick Scenario Controls -->
-            <div class="flex flex-wrap items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2 pt-2.5 border-t border-slate-100">
                 <button onclick="apiGetAllNotes()" class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition">
                     GET /api/notes
+                </button>
+                <button onclick="simulateKeycloakAuth()" class="px-3 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold shadow-sm transition">
+                    🔐 Keycloak (JWT)
                 </button>
                 <button onclick="openFeatureGuide('redis', true)" class="px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold shadow-sm transition">
                     ⚡ Guide Cache Redis
@@ -189,16 +206,17 @@
         </section>
 
         <!-- Universal Step-by-Step Implementation Guide Panel -->
-        <section id="featureGuideBox" class="hidden bg-white rounded-2xl border-2 border-violet-300 p-4 sm:p-5 shadow-sm animate-fade-up">
+        <section id="featureGuideBox" class="hidden bg-white rounded-2xl border-2 border-teal-300 p-4 sm:p-5 shadow-sm animate-fade-up">
             <div class="flex flex-col gap-3 pb-3.5 mb-3.5 border-b border-slate-200">
                 <div class="flex items-center gap-3">
-                    <span id="guideHeaderIcon" class="w-9 h-9 rounded-xl bg-violet-600 text-white flex items-center justify-center font-bold text-base shadow-sm shrink-0">🤖</span>
+                    <span id="guideHeaderIcon" class="w-9 h-9 rounded-xl bg-teal-600 text-white flex items-center justify-center font-bold text-base shadow-sm shrink-0">🔐</span>
                     <div>
-                        <span id="guideHeaderSubtitle" class="text-[10px] font-extrabold uppercase tracking-wider text-violet-700 block">SPRING AI • MODEL CONTEXT PROTOCOL (MCP SERVER)</span>
+                        <span id="guideHeaderSubtitle" class="text-[10px] font-extrabold uppercase tracking-wider text-teal-700 block">SPRING SECURITY • KEYCLOAK OAUTH2 / OIDC</span>
                         <h3 id="guideHeaderTitle" class="text-sm sm:text-base font-extrabold text-slate-900">Guide Étape par Étape</h3>
                     </div>
                 </div>
                 <div class="flex flex-wrap items-center gap-1.5">
+                    <button onclick="openFeatureGuide('keycloak')" id="guide-switch-keycloak" class="px-3 py-1.5 rounded-xl text-[11px] font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">🔐 Keycloak</button>
                     <button onclick="openFeatureGuide('redis')" id="guide-switch-redis" class="px-3 py-1.5 rounded-xl text-[11px] font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">⚡ Redis</button>
                     <button onclick="openFeatureGuide('mcp')" id="guide-switch-mcp" class="px-3 py-1.5 rounded-xl text-[11px] font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">🤖 MCP</button>
                     <button onclick="openFeatureGuide('springcloud')" id="guide-switch-springcloud" class="px-3 py-1.5 rounded-xl text-[11px] font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">☁️ Spring Cloud</button>
@@ -239,16 +257,16 @@
                         <span class="text-xs">🅰️</span>
                     </div>
                     <h3 class="text-xs font-bold text-slate-900">Angular 22</h3>
-                    <p class="text-[11px] text-slate-500 mt-0.5 leading-snug"><span class="mono">HttpClient</span> + <span class="mono">Signals</span></p>
+                    <p class="text-[11px] text-slate-500 mt-0.5 leading-snug"><span class="mono">Bearer JWT</span> + <span class="mono">Signals</span></p>
                 </div>
 
-                <div id="node-controller" onclick="openQuickTerm('controller')" class="pipe-node cursor-pointer bg-slate-50 border-2 border-slate-200 rounded-xl p-3">
+                <div id="node-controller" onclick="openQuickTerm('keycloak')" class="pipe-node cursor-pointer bg-slate-50 border-2 border-slate-200 rounded-xl p-3">
                     <div class="flex items-center justify-between mb-1">
-                        <span class="text-[10px] font-bold mono px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700">PORT 8082</span>
-                        <span class="text-xs">🚪</span>
+                        <span class="text-[10px] font-bold mono px-1.5 py-0.5 rounded bg-teal-100 text-teal-800">KEYCLOAK / 8082</span>
+                        <span class="text-xs">🔐</span>
                     </div>
-                    <h3 class="text-xs font-bold text-slate-900">NoteController</h3>
-                    <p class="text-[11px] text-slate-500 mt-0.5 leading-snug"><span class="mono">CorsConfig</span> &amp; <span class="mono">@Valid</span></p>
+                    <h3 class="text-xs font-bold text-slate-900">Security &amp; Controller</h3>
+                    <p id="node-security-sub" class="text-[11px] text-slate-500 mt-0.5 leading-snug"><span class="mono">JWT RS256</span> &amp; <span class="mono">@Valid</span></p>
                 </div>
 
                 <div id="node-service" onclick="openQuickTerm('service')" class="pipe-node cursor-pointer bg-slate-50 border-2 border-slate-200 rounded-xl p-3">
@@ -293,15 +311,15 @@
                 <div class="flex items-start gap-3">
                     <div class="w-7 h-7 rounded-lg bg-indigo-600 text-white flex items-center justify-center font-bold text-xs shrink-0 mt-0.5">i</div>
                     <div class="text-xs text-slate-700 leading-relaxed">
-                        <strong id="actionExplainTitle" class="text-indigo-950 block mb-0.5">Conseil de test pour observer Redis :</strong>
-                        <span id="actionExplainText">Cliquez une 1ère fois sur <strong>GET /api/notes</strong> (vous verrez un <strong>CACHE MISS</strong> qui interroge H2), puis cliquez une 2ème fois immédiatement (vous verrez un <strong>CACHE HIT</strong> direct depuis Redis sans toucher H2 !). Essayez ensuite de <strong>Couper Redis</strong> pour voir le <strong>CacheErrorHandler</strong> basculer sans erreur sur H2.</span>
+                        <strong id="actionExplainTitle" class="text-indigo-950 block mb-0.5">Conseil de test pour Keycloak &amp; Redis :</strong>
+                        <span id="actionExplainText">Cliquez sur <strong>🔐 Keycloak (JWT)</strong> pour inspecter la validation OAuth2/OIDC et ouvrir le guide d'implémentation en 4 étapes. Changez ensuite le profil dans le sélecteur <strong>Keycloak (:8080)</strong> (ex: <strong>ROLE_USER</strong> puis tentez un <em>Hard Delete</em> en corbeille → <strong>403 Forbidden</strong>, ou <strong>Anonyme</strong> → <strong>401 Unauthorized</strong>).</span>
                     </div>
                 </div>
                 <div class="bg-white/90 border border-emerald-200 rounded-lg px-3 py-2 flex items-start gap-2.5">
                     <span class="text-sm shrink-0">🎤</span>
                     <div class="text-xs text-slate-700 leading-relaxed">
                         <strong class="text-emerald-800">En entretien, dites simplement :</strong>
-                        <span id="actionInterviewPitch" class="text-slate-700">« J'ai placé un cache Redis devant ma base H2 avec un TTL de 60 secondes pour accélérer les lectures fréquentes, tout en ajoutant un CacheErrorHandler pour que l'application continue de fonctionner même si Redis tombe en panne. »</span>
+                        <span id="actionInterviewPitch" class="text-slate-700">« J'externalise l'authentification dans Keycloak (OAuth2/OIDC). Angular obtient un JWT signé RS256 via PKCE et Spring Boot le valide en mode stateless via OAuth2 Resource Server avant d'appliquer le RBAC avec @PreAuthorize. »</span>
                     </div>
                 </div>
             </div>
@@ -448,7 +466,7 @@
                     <p class="text-xs text-slate-500">Chaque carte explique le rôle technique exact, un extrait de code et la phrase prête pour vos entretiens.</p>
                 </div>
                 <div class="w-full sm:w-72">
-                    <input id="glossarySearchInput" oninput="renderGlossary()" type="text" placeholder="Filtrer un terme (ex: @Cacheable, UUID, MCP)..." class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs focus:bg-white focus:outline-none focus:border-indigo-500">
+                    <input id="glossarySearchInput" oninput="renderGlossary()" type="text" placeholder="Filtrer un terme (ex: Keycloak, @Cacheable, MCP)..." class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs focus:bg-white focus:outline-none focus:border-indigo-500">
                 </div>
             </div>
             <div id="glossaryCategoryPills" class="flex flex-wrap gap-1.5"></div>
@@ -749,7 +767,7 @@
         }
 
         // =========================================================================
-        // 2. APPLICATION STATE
+        // 2. APPLICATION STATE (INCLUDING KEYCLOAK SESSION STATE)
         // =========================================================================
         let notesDb = [
             {
@@ -780,6 +798,7 @@
 
         let redisOnline = true;
         let redisFormatJson = true;
+        let keycloakSession = 'ADMIN'; // 'ADMIN' | 'USER' | 'EXPIRED' | 'ANON'
         const redisCache = new Map();
         let currentFilterLevel = 'ALL';
         let currentSearchKeyword = '';
@@ -831,7 +850,8 @@
                 WARN: 'text-amber-400',
                 ERROR: 'text-rose-400',
                 SQL: 'text-sky-400',
-                REDIS: 'text-fuchsia-400'
+                REDIS: 'text-fuchsia-400',
+                SEC: 'text-teal-400'
             };
             const row = document.createElement('div');
             row.innerHTML = `<span class="text-slate-500">${time}</span> <span class="font-bold ${levelColors[level] || 'text-slate-300'}">[${escapeHtml(level)}]</span> <span class="text-indigo-300">${escapeHtml(source)}</span> : ${escapeHtml(message)}`;
@@ -885,6 +905,131 @@
         }
 
         // =========================================================================
+        // 3B. KEYCLOAK SECURITY GUARD ENGINE (401 UNAUTHORIZED & 403 FORBIDDEN)
+        // =========================================================================
+        function changeKeycloakSession(mode) {
+            keycloakSession = mode;
+            const dot = document.getElementById('keycloakDot');
+            const sub = document.getElementById('node-security-sub');
+            if (mode === 'ADMIN') {
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500';
+                sub.innerHTML = '<span class="mono text-teal-700 font-semibold">ROLE_ADMIN</span> &amp; <span class="mono">@Valid</span>';
+                addLog('SEC', 'KeycloakSession', 'Session active : admin@notes.io (roles=[ROLE_ADMIN, ROLE_USER])');
+                showToast('Session Keycloak : ROLE_ADMIN (accès complet)', 'success');
+            } else if (mode === 'USER') {
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-sky-500';
+                sub.innerHTML = '<span class="mono text-sky-700 font-semibold">ROLE_USER</span> (No HardDel)';
+                addLog('SEC', 'KeycloakSession', 'Session active : user@notes.io (roles=[ROLE_USER]) — Hard Delete interdit (403)');
+                showToast('Session Keycloak : ROLE_USER (Hard Delete renverra 403)', 'info');
+            } else if (mode === 'EXPIRED') {
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-500';
+                sub.innerHTML = '<span class="mono text-rose-700 font-semibold">JWT EXPIRÉ → 401</span>';
+                addLog('WARN', 'KeycloakSession', 'Access Token expiré (exp < now) — Les appels API renverront 401 Unauthorized');
+                showToast('Token JWT expiré ! Les requêtes renverront 401.', 'warn');
+            } else {
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-rose-500';
+                sub.innerHTML = '<span class="mono text-rose-700 font-semibold">SANS TOKEN → 401</span>';
+                addLog('WARN', 'KeycloakSession', 'Mode Anonyme (pas de header Authorization: Bearer) → 401 Unauthorized');
+                showToast('Mode Anonyme : aucun JWT envoyé (401 attendu).', 'warn');
+            }
+        }
+
+        function checkKeycloakAuth(endpointLabel, requiredRole = 'USER') {
+            if (keycloakSession === 'ANON' || keycloakSession === 'EXPIRED') {
+                const reason = keycloakSession === 'ANON'
+                    ? 'Header Authorization: Bearer <JWT> absent'
+                    : 'JwtValidationException: Jwt expired at 2026-12-10T18:00:00Z';
+                setPipelineState(
+                    { angular: 'active', controller: 'error', service: 'dim', redis: 'dim', h2: 'dim', response: 'error' },
+                    `401 UNAUTHORIZED — Keycloak JWT (${endpointLabel})`
+                );
+                addLog('ERROR', 'BearerTokenAuthenticationFilter', `401 Unauthorized sur ${endpointLabel} : ${reason}`);
+                setActionExplanation(
+                    '🔒 401 Unauthorized : Requête bloquée par Spring Security (OAuth2 Resource Server)',
+                    `Le filtre <code>BearerTokenAuthenticationFilter</code> a rejeté l'appel <code>${escapeHtml(endpointLabel)}</code> avant même d'atteindre <code>NoteController</code>. Côté Angular 22, l'interceptor doit déclencher un <code>refreshToken()</code> ou rediriger vers Keycloak.`,
+                    '« Spring Boot agit en OAuth2 Resource Server stateless : il valide la signature RS256 et la date d\'expiration du JWT localement via la clé publique JWKS de Keycloak. »'
+                );
+                renderJsonResponse(401, 'UNAUTHORIZED', {
+                    timeStamp: nowFormatted(),
+                    statusCode: 401,
+                    status: 'UNAUTHORIZED',
+                    error: 'invalid_token',
+                    message: reason,
+                    issuer: 'http://localhost:8080/realms/note-realm'
+                });
+                showToast(`401 Unauthorized (${keycloakSession === 'ANON' ? 'Sans Token' : 'JWT Expiré'})`, 'error');
+                return false;
+            }
+
+            if (requiredRole === 'ADMIN' && keycloakSession !== 'ADMIN') {
+                setPipelineState(
+                    { angular: 'active', controller: 'error', service: 'dim', redis: 'dim', h2: 'dim', response: 'error' },
+                    `403 FORBIDDEN — @PreAuthorize("hasRole('ADMIN')")`
+                );
+                addLog('ERROR', 'MethodSecurityInterceptor', `403 Forbidden sur ${endpointLabel} : l'utilisateur possède [ROLE_USER], requis [ROLE_ADMIN]`);
+                setActionExplanation(
+                    '⛔ 403 Forbidden : Authentifié par Keycloak, mais rôle insuffisant !',
+                    `Le JWT est valide (<code>user@notes.io</code>), mais <code>@PreAuthorize("hasRole('ADMIN')")</code> a bloqué l'action <code>${escapeHtml(endpointLabel)}</code>. Passez sur <strong>ROLE_ADMIN</strong> dans le sélecteur Keycloak pour autoriser cette action.`,
+                    '« Je distingue bien 401 (non authentifié / token expiré) de 403 (authentifié mais sans le rôle requis par @PreAuthorize). »'
+                );
+                renderJsonResponse(403, 'FORBIDDEN', {
+                    timeStamp: nowFormatted(),
+                    statusCode: 403,
+                    status: 'FORBIDDEN',
+                    message: "Accès refusé : rôle ROLE_ADMIN requis (@PreAuthorize(\"hasRole('ADMIN')\"))",
+                    authenticatedUser: 'user@notes.io',
+                    currentRoles: ['ROLE_USER']
+                });
+                showToast('403 Forbidden : ROLE_ADMIN requis !', 'error');
+                return false;
+            }
+            return true;
+        }
+
+        function simulateKeycloakAuth() {
+            openFeatureGuide('keycloak', true);
+            if (!checkKeycloakAuth('GET /api/notes/me (Keycloak JWT)', 'USER')) {
+                return;
+            }
+
+            const isAdmin = keycloakSession === 'ADMIN';
+            const decodedJwt = {
+                header: { alg: 'RS256', typ: 'JWT', kid: 'kc-note-realm-key-2026' },
+                payload: {
+                    iss: 'http://localhost:8080/realms/note-realm',
+                    sub: isAdmin ? 'a1b2c3d4-admin-0001' : 'e5f6g7h8-user-0042',
+                    preferred_username: isAdmin ? 'admin@notes.io' : 'user@notes.io',
+                    azp: 'note-angular-client',
+                    realm_access: {
+                        roles: isAdmin ? ['ROLE_ADMIN', 'ROLE_USER'] : ['ROLE_USER']
+                    },
+                    iat: Math.floor(Date.now() / 1000),
+                    exp: Math.floor(Date.now() / 1000) + 300
+                }
+            };
+
+            setPipelineState(
+                { angular: 'active', controller: 'hit', service: 'active', redis: 'dim', h2: 'dim', response: 'hit' },
+                `🔐 200 OK — JWT RS256 Validé (${isAdmin ? 'ROLE_ADMIN' : 'ROLE_USER'})`
+            );
+            addLog('SEC', 'JwtDecoder', 'Signature RS256 vérifiée via JWKS http://localhost:8080/realms/note-realm/protocol/openid-connect/certs');
+            addLog('SEC', 'JwtAuthConverter', `Autorités extraites de realm_access.roles : ${JSON.stringify(decodedJwt.payload.realm_access.roles)}`);
+            setActionExplanation(
+                `🔐 Authentification Keycloak réussie (${isAdmin ? 'ROLE_ADMIN' : 'ROLE_USER'})`,
+                `Angular 22 a transmis <code>Authorization: Bearer eyJhbGci...</code> via son <code>HttpInterceptorFn</code>. Spring Security a vérifié la signature RS256 grâce à la clé publique JWKS de Keycloak et mappé <code>realm_access.roles</code> vers Spring Security.`,
+                '« Avec Keycloak + Spring OAuth2 Resource Server, mon microservice reste 100% stateless : aucune session HTTP en mémoire, et le JwtAuthConverter traduit directement realm_access.roles pour @PreAuthorize. »'
+            );
+            renderJsonResponse(200, 'OK', {
+                timeStamp: nowFormatted(),
+                statusCode: 200,
+                status: 'OK',
+                message: 'Token JWT Keycloak validé avec succès (Stateless OAuth2 Resource Server)',
+                jwtDecoded: decodedJwt
+            });
+            showToast(`JWT Keycloak validé (${isAdmin ? 'ROLE_ADMIN' : 'ROLE_USER'}) !`, 'success');
+        }
+
+        // =========================================================================
         // 4. REDIS CACHE ENGINE (LIVE 60s TTL + PROGRESS BAR + FALLBACK)
         // =========================================================================
         function toggleRedisServer() {
@@ -897,18 +1042,18 @@
             if (redisOnline) {
                 dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse';
                 label.textContent = 'EN LIGNE';
-                label.className = 'mono text-[11px] text-emerald-700 ml-1.5 font-semibold';
-                btn.textContent = 'Couper Redis';
-                btn.className = 'ml-2 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition';
+                label.className = 'mono text-[11px] text-emerald-700 ml-1 font-semibold';
+                btn.textContent = 'Couper';
+                btn.className = 'ml-1 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition';
                 sub.innerHTML = '<span class="mono">CacheManager</span> + Fallback';
                 addLog('REDIS', 'LettuceConnection', 'Connexion rétablie avec Redis sur localhost:6379');
                 showToast('Serveur Redis (:6379) remis en ligne', 'success');
             } else {
                 dot.className = 'w-2.5 h-2.5 rounded-full bg-rose-500';
                 label.textContent = 'HORS LIGNE';
-                label.className = 'mono text-[11px] text-rose-700 ml-1.5 font-semibold';
-                btn.textContent = 'Rallumer Redis';
-                btn.className = 'ml-2 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition';
+                label.className = 'mono text-[11px] text-rose-700 ml-1 font-semibold';
+                btn.textContent = 'Rallumer';
+                btn.className = 'ml-1 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition';
                 sub.innerHTML = '<span class="mono text-amber-700 font-bold">OFFLINE → Fallback H2</span>';
                 addLog('WARN', 'LettuceConnection', 'RedisConnectionFailureException: localhost:6379 inaccessible (CacheErrorHandler actif)');
                 showToast('Redis coupé ! Le CacheErrorHandler va basculer sur H2.', 'warn');
@@ -1011,7 +1156,6 @@
             view.innerHTML = html;
         }
 
-        // Clean 1s TTL ticker with expiration logging
         setInterval(() => {
             if (!redisOnline || redisCache.size === 0) return;
             const expiredKeys = [];
@@ -1107,7 +1251,7 @@
                                     <button onclick="apiSoftDeleteNote('${escapeHtml(note.code)}')" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-[10px] font-bold transition" title="Soft Delete">🗑️</button>
                                 ` : `
                                     <button onclick="apiRestoreNote('${escapeHtml(note.code)}')" class="px-2 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-[10px] font-bold transition">♻️ Restaurer</button>
-                                    <button onclick="apiHardDeleteNote('${escapeHtml(note.code)}')" class="px-2 py-1 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-800 text-[10px] font-bold transition">Supprimer</button>
+                                    <button onclick="apiHardDeleteNote('${escapeHtml(note.code)}')" class="px-2 py-1 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-800 text-[10px] font-bold transition" title="Réservé ROLE_ADMIN (@PreAuthorize)">Supprimer (ADMIN)</button>
                                 `}
                             </div>
                         </div>
@@ -1147,6 +1291,9 @@
 
         function handleSubmitNote(event) {
             event.preventDefault();
+            const actionLabel = editingNoteCode ? 'PUT /api/notes/{code}' : 'POST /api/notes';
+            if (!checkKeycloakAuth(actionLabel, 'USER')) return;
+
             const title = document.getElementById('inputTitle').value.trim();
             const desc = document.getElementById('inputDesc').value.trim();
             const level = document.getElementById('inputLevel').value;
@@ -1178,7 +1325,7 @@
                 addLog('SQL', 'Hibernate', `update notes set title=?, description=?, level='${level}' where code='${updatedCode.slice(0, 8)}...'`);
                 setActionExplanation(
                     '✏️ Note modifiée (200 OK) & Cache Redis invalidé (@CacheEvict)',
-                    `La requête <code>PUT /api/notes/${escapeHtml(updatedCode.slice(0, 8))}...</code> a été validée par <code>@Valid</code>, persistée dans H2 et le cache Redis a été purgé.`,
+                    `La requête <code>PUT /api/notes/${escapeHtml(updatedCode.slice(0, 8))}...</code> a été authentifiée par Keycloak, validée par <code>@Valid</code>, persistée dans H2 et le cache Redis a été purgé.`,
                     '« Toute mutation (POST, PUT, DELETE) déclenche @CacheEvict afin d\'éviter que Redis ne serve une ancienne version de la note. »'
                 );
                 renderJsonResponse(200, 'OK', {
@@ -1215,7 +1362,7 @@
             addLog('SQL', 'Hibernate', `insert into notes (code, title, description, level, created_at) values ('${newNote.code.slice(0, 8)}...', ?, ?, '${level}', now())`);
             setActionExplanation(
                 '✅ Note créée (201 CREATED) & Cache Redis invalidé (@CacheEvict)',
-                `Après l'insertion dans H2, <code>@CacheEvict(allEntries = true)</code> a purgé les anciennes listes en cache pour garantir qu'aucune donnée périmée ne soit servie.`,
+                `Après validation du JWT Keycloak et l'insertion dans H2, <code>@CacheEvict(allEntries = true)</code> a purgé les anciennes listes en cache pour garantir la cohérence.`,
                 '« À chaque écriture (POST, PUT, DELETE), j\'invalide le cache avec @CacheEvict pour maintenir une cohérence forte entre Redis et la base SQL. »'
             );
             renderJsonResponse(201, 'CREATED', {
@@ -1230,6 +1377,8 @@
         }
 
         function apiGetAllNotes() {
+            if (!checkKeycloakAuth('GET /api/notes', 'USER')) return;
+
             currentFilterLevel = 'ALL';
             currentSearchKeyword = '';
             currentPage = 0;
@@ -1305,6 +1454,8 @@
         }
 
         function apiGetNotesByLevel(level) {
+            if (!checkKeycloakAuth(`GET /api/notes?level=${level}`, 'USER')) return;
+
             currentFilterLevel = level;
             currentPage = 0;
             updateFilterButtons(level);
@@ -1335,6 +1486,8 @@
         }
 
         function apiGetNoteByCode(code) {
+            if (!checkKeycloakAuth(`GET /api/notes/${code.slice(0, 8)}`, 'USER')) return;
+
             const cacheKey = `notes::id:${code.slice(0, 8)}`;
             const cached = cacheGet(cacheKey);
             const note = notesDb.find(n => n.code === code && n.deletedAt === null);
@@ -1369,6 +1522,8 @@
         }
 
         function apiSoftDeleteNote(code) {
+            if (!checkKeycloakAuth(`DELETE /api/notes/${code.slice(0, 8)}`, 'USER')) return;
+
             const note = notesDb.find(n => n.code === code);
             if (!note) return;
             if (editingNoteCode === code) cancelEditNote();
@@ -1378,7 +1533,7 @@
             addLog('SQL', 'Hibernate', `update notes set deleted_at = '${note.deletedAt}' where code = '${code.slice(0, 8)}...'`);
             setActionExplanation(
                 '🗑️ Soft Delete : Note déplacée dans la corbeille',
-                'Plutôt qu\'un <code>DELETE FROM notes</code> irréversible, la colonne <code>deleted_at</code> est renseignée. La note reste restaurable depuis l\'onglet Corbeille.',
+                'Plutôt qu\'un <code>DELETE FROM notes</code> irréversible, la colonne <code>deleted_at</code> est renseignée. La suppression définitive en corbeille est protégée par <code>@PreAuthorize("hasRole(\'ADMIN\')")</code>.',
                 '« J\'utilise le Soft Delete avec @SQLDelete et @SQLRestriction afin de préserver la traçabilité d\'audit et permettre une restauration utilisateur. »'
             );
             renderJsonResponse(200, 'OK', {
@@ -1392,6 +1547,8 @@
         }
 
         function apiRestoreNote(code) {
+            if (!checkKeycloakAuth(`PATCH /api/notes/${code.slice(0, 8)}/restore`, 'USER')) return;
+
             const note = notesDb.find(n => n.code === code);
             if (!note) return;
             note.deletedAt = null;
@@ -1402,10 +1559,14 @@
         }
 
         function apiHardDeleteNote(code) {
+            if (!checkKeycloakAuth(`DELETE /api/notes/${code.slice(0, 8)}/permanent`, 'ADMIN')) return;
+
             notesDb = notesDb.filter(n => n.code !== code);
-            cacheEvictAll('@CacheEvict sur DELETE (Hard Delete)');
+            cacheEvictAll('@CacheEvict sur DELETE (Hard Delete ADMIN)');
+            setPipelineState({ angular: 'active', controller: 'hit', service: 'active', redis: 'warn', h2: 'active', response: 'active' }, '200 OK — Hard Delete (ROLE_ADMIN)');
+            addLog('SEC', 'MethodSecurity', 'Autorisation ROLE_ADMIN validée sur Hard Delete');
             addLog('SQL', 'Hibernate', `delete from notes where code = '${code.slice(0, 8)}...'`);
-            showToast('Note supprimée définitivement.', 'warn');
+            showToast('Note supprimée définitivement (ROLE_ADMIN).', 'warn');
             renderNotesList();
         }
 
@@ -1438,7 +1599,7 @@
                 { title: 'Ajouter Flyway Migrations', desc: 'Versionner le schéma SQL V1__init.sql avant passage sur PostgreSQL.', level: 'HIGH' },
                 { title: 'Activer Spring Boot Actuator', desc: 'Exposer /actuator/health et /actuator/prometheus pour Grafana.', level: 'MEDIUM' },
                 { title: 'Tests Testcontainers', desc: 'Lancer un vrai conteneur Redis et Postgres pendant mvn test.', level: 'HIGH' },
-                { title: 'Sécuriser API avec JWT OAuth2', desc: 'Valider les tokens Bearer via Spring Security Resource Server.', level: 'HIGH' },
+                { title: 'Sécuriser API avec Keycloak JWT', desc: 'Valider les tokens Bearer RS256 via Spring Security Resource Server.', level: 'HIGH' },
                 { title: 'Optimiser Dockerfile Multi-stage', desc: 'Utiliser eclipse-temurin:21-jre-alpine pour une image < 180 Mo.', level: 'LOW' }
             ];
             samples.forEach(s => {
@@ -1631,16 +1792,28 @@
                 timeStamp: nowFormatted(),
                 statusCode: 200,
                 model: 'spring-ai-chat-client',
-                summary: `Vous avez ${active.length} notes actives dont ${active.filter(n => n.level === 'HIGH').length} prioritaires (HIGH). Action recommandée : finaliser la configuration Redis & Flyway.`,
-                suggestedTags: ['SpringBoot3', 'Redis', 'Resilience', 'Production']
+                summary: `Vous avez ${active.length} notes actives dont ${active.filter(n => n.level === 'HIGH').length} prioritaires (HIGH). Action recommandée : finaliser la configuration Keycloak, Redis & Flyway.`,
+                suggestedTags: ['SpringBoot3', 'Keycloak', 'Redis', 'Resilience']
             });
             openFeatureGuide('springai', true);
         }
 
         // =========================================================================
-        // 7. 7 COMPLETE 4-STEP IMPLEMENTATION GUIDES (EXPLICIT TAILWIND THEMES)
+        // 7. 8 COMPLETE 4-STEP IMPLEMENTATION GUIDES (INCLUDING KEYCLOAK)
         // =========================================================================
         const GUIDE_THEMES = {
+            teal: {
+                boxBorder: 'border-teal-300',
+                iconBg: 'bg-teal-600',
+                subtitleText: 'text-teal-700',
+                pillActive: 'bg-teal-600 text-white shadow-sm',
+                stepActive: 'bg-teal-600 text-white shadow-sm',
+                stepInactive: 'bg-teal-50 text-teal-800 hover:bg-teal-100',
+                cardBg: 'bg-teal-50/40 border-teal-200',
+                badgeClass: 'bg-white border-teal-200 text-teal-800',
+                dividerBorder: 'border-teal-200',
+                fileBorder: 'border-teal-200'
+            },
             amber: {
                 boxBorder: 'border-amber-300',
                 iconBg: 'bg-amber-500',
@@ -1728,6 +1901,140 @@
         };
 
         const FEATURE_GUIDES = {
+            keycloak: {
+                icon: '🔐',
+                themeKey: 'teal',
+                subtitle: 'SPRING SECURITY 6 • KEYCLOAK OAUTH2 / OIDC & ANGULAR 22',
+                title: 'Guide Étape par Étape : Sécuriser votre Microservice Note avec Keycloak',
+                steps: [
+                    {
+                        tabLabel: 'Étape 1 : Bibliothèques (Maven & NPM)',
+                        badge: 'ÉTAPE 1 / 4 • DÉPENDANCES BACK & FRONT',
+                        title: 'Installer Spring OAuth2 Resource Server & keycloak-angular',
+                        desc: 'Côté Spring Boot 3, on n\'utilise plus les anciens adapters Keycloak (dépréciés) : on utilise le starter officiel spring-boot-starter-oauth2-resource-server. Côté Angular 22, installez keycloak-js et keycloak-angular.',
+                        tip: 'En entretien, précisez toujours que les anciens keycloak-spring-boot-starter sont obsolètes depuis Spring Boot 3 au profit d\'OAuth2 Resource Server.',
+                        files: ['pom.xml (Spring Boot 3)', 'frontend/package.json (Angular 22)'],
+                        codeFile: 'pom.xml & terminal Angular',
+                        code: `<!-- 1) Backend Spring Boot 3 (pom.xml) -->
+<dependency>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-security</artifactId>
+</dependency>
+<dependency>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-oauth2-resource-server</artifactId>
+</dependency>
+
+# 2) Frontend Angular 22 (Terminal)
+npm install keycloak-js keycloak-angular
+
+# 3) Lancer Keycloak en local via Docker (port 8080)
+docker run -p 8080:8080 -e KC_BOOTSTRAP_ADMIN_USERNAME=admin \\
+  -e KC_BOOTSTRAP_ADMIN_PASSWORD=admin \\
+  quay.io/keycloak/keycloak:26.0 start-dev`
+                    },
+                    {
+                        tabLabel: 'Étape 2 : application.yml (Issuer URI)',
+                        badge: 'ÉTAPE 2 / 4 • CONNEXION AU REALM KEYCLOAK',
+                        title: 'Pointer Spring Boot vers le Realm Keycloak (JWKS)',
+                        desc: 'Déclarez issuer-uri vers votre Realm (ex: note-realm). Au démarrage, Spring télécharge automatiquement la clé publique JWKS pour vérifier la signature RS256 des tokens JWT sans appeler Keycloak à chaque requête.',
+                        tip: 'Créez dans Keycloak : Realm "note-realm", Client public "note-angular-client" (PKCE S256, Redirect URI http://localhost:4200/*) et les rôles ROLE_USER & ROLE_ADMIN.',
+                        files: ['MODIFIÉ : src/main/resources/application.yml'],
+                        codeFile: 'application.yml',
+                        code: `server:
+  port: 8082
+
+spring:
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          # Spring résout automatiquement /protocol/openid-connect/certs (JWKS)
+          issuer-uri: http://localhost:8080/realms/note-realm
+          jwk-set-uri: http://localhost:8080/realms/note-realm/protocol/openid-connect/certs`
+                    },
+                    {
+                        tabLabel: 'Étape 3 : SecurityConfig & JwtAuthConverter',
+                        badge: 'ÉTAPE 3 / 4 • STATELESS + EXTRACTION RÔLES KEYCLOAK',
+                        title: 'Configurer SecurityFilterChain & mapper realm_access.roles',
+                        desc: 'Activez @EnableMethodSecurity, passez en STATELESS et créez un JwtAuthConverter pour extraire les rôles stockés par Keycloak dans realm_access.roles vers les GrantedAuthority de Spring Security.',
+                        tip: 'Sans ce convertisseur custom, Spring ne lit que le claim "scope" et vos annotations @PreAuthorize("hasRole(\'ADMIN\')") renverront toujours 403 !',
+                        files: ['NOUVEAU : com/notes/config/SecurityConfig.java', 'NOUVEAU : com/notes/config/JwtAuthConverter.java'],
+                        codeFile: 'SecurityConfig.java & JwtAuthConverter.java',
+                        code: `@Configuration
+@EnableWebSecurity
+@EnableMethodSecurity
+@RequiredArgsConstructor
+public class SecurityConfig {
+    private final JwtAuthConverter jwtAuthConverter;
+
+    @Bean
+    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+        return http
+            .csrf(AbstractHttpConfigurer::disable)
+            .cors(Customizer.withDefaults())
+            .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+            .authorizeHttpRequests(auth -> auth
+                .requestMatchers("/actuator/health", "/v3/api-docs/**").permitAll()
+                .anyRequest().authenticated()
+            )
+            .oauth2ResourceServer(oauth2 -> oauth2
+                .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthConverter))
+            )
+            .build();
+    }
+}
+
+@Component
+public class JwtAuthConverter implements Converter<Jwt, AbstractAuthenticationToken> {
+    @Override
+    public AbstractAuthenticationToken convert(Jwt jwt) {
+        Map<String, Object> realmAccess = jwt.getClaim("realm_access");
+        Collection<String> roles = realmAccess == null ? List.of()
+            : (Collection<String>) realmAccess.getOrDefault("roles", List.of());
+
+        var authorities = roles.stream()
+            .map(r -> r.startsWith("ROLE_") ? r : "ROLE_" + r)
+            .map(SimpleGrantedAuthority::new)
+            .toList();
+
+        return new JwtAuthenticationToken(jwt, authorities, jwt.getClaimAsString("preferred_username"));
+    }
+}`
+                    },
+                    {
+                        tabLabel: 'Étape 4 : @PreAuthorize & Angular 22 Interceptor',
+                        badge: 'ÉTAPE 4 / 4 • RBAC BACKEND & BEARER FRONTEND',
+                        title: 'Protéger NoteController & injecter le Bearer JWT dans Angular 22',
+                        desc: 'Annotez le Hard Delete avec @PreAuthorize("hasRole(\'ADMIN\')") et récupérez l\'utilisateur connecté via @AuthenticationPrincipal Jwt. Côté Angular 22, un Functional HttpInterceptor ajoute le header Authorization: Bearer.',
+                        tip: 'Utilisez @AuthenticationPrincipal Jwt pour isoler les notes par userId (jwt.getSubject()) et éliminer toute faille IDOR.',
+                        files: ['MODIFIÉ : com/notes/controller/NoteController.java', 'NOUVEAU : frontend/src/app/auth/auth.interceptor.ts'],
+                        codeFile: 'NoteController.java & auth.interceptor.ts',
+                        code: `// 1) Backend : NoteController.java
+@DeleteMapping("/{code}/permanent")
+@PreAuthorize("hasRole('ADMIN')")
+public ResponseEntity<HttpResponse<Void>> hardDelete(
+        @PathVariable UUID code,
+        @AuthenticationPrincipal Jwt jwt) {
+    log.info("Hard Delete demandé par {}", jwt.getClaimAsString("preferred_username"));
+    noteService.hardDelete(code);
+    return ResponseEntity.ok(HttpResponse.ok("Note supprimée définitivement"));
+}
+
+// 2) Frontend Angular 22 : auth.interceptor.ts (Functional Interceptor)
+export const authInterceptor: HttpInterceptorFn = (req, next) => {
+  const keycloak = inject(KeycloakService);
+  const token = keycloak.getKeycloakInstance().token;
+
+  const authReq = token
+    ? req.clone({ setHeaders: { Authorization: \`Bearer \${token}\` } })
+    : req;
+
+  return next(authReq);
+};`
+                    }
+                ]
+            },
             redis: {
                 icon: '⚡',
                 themeKey: 'amber',
@@ -2066,7 +2373,7 @@
             }
         };
 
-        let activeGuideKey = 'redis';
+        let activeGuideKey = 'keycloak';
         let activeGuideStep = 0;
 
         function openFeatureGuide(key, scroll = false) {
@@ -2156,11 +2463,12 @@
         }
 
         // =========================================================================
-        // 8. TAB 2: GLOSSARY (19 TERMS) + QUICK TERM MODAL
+        // 8. TAB 2: GLOSSARY (20 TERMS INCLUDING KEYCLOAK) + QUICK TERM MODAL
         // =========================================================================
         const GLOSSARY_TERMS = [
-            { id: 'angular', cat: 'Architecture', title: 'Angular 22 Signals & HttpClient', desc: 'Primitives réactives (signal, computed, effect) couplées à HttpClient pour consommer l\'API REST Spring Boot avec une détection de changement fine sans Zone.js.', code: `notes = signal<Note[]>([]);\nhighCount = computed(() => this.notes().filter(n => n.level === 'HIGH').length);`, pitch: '« Les Signals d\'Angular 22 simplifient la gestion d\'état réactive et éliminent les fuites mémoire liées aux subscriptions manuelles. »' },
-            { id: 'cors', cat: 'API & Sécurité', title: 'CORS (CorsConfig)', desc: 'CorsConfig côté Spring Boot autorise explicitement l\'origine Angular (http://localhost:4200) et les méthodes HTTP vers le port 8082.', code: `registry.addMapping("/api/**")\n  .allowedOrigins("http://localhost:4200")\n  .allowedMethods("GET","POST","PUT","DELETE");`, pitch: '« Je configure CORS de manière restrictive sur l\'origine exacte du front plutôt que d\'ouvrir * en production. »' },
+            { id: 'keycloak', cat: 'API & Sécurité', title: 'Keycloak (OAuth2 / OIDC & JWT)', desc: 'Serveur d\'identité open-source (IAM) qui émet des tokens JWT signés RS256. Spring Boot valide le JWT en stateless via OAuth2 Resource Server et mappe realm_access.roles vers @PreAuthorize.', code: `spring.security.oauth2.resourceserver.jwt.issuer-uri=\n  http://localhost:8080/realms/note-realm`, pitch: '« Keycloak centralise le SSO, les rôles et le MFA ; mon microservice Spring Boot reste 100% stateless en validant les JWT localement via la clé publique JWKS. »' },
+            { id: 'angular', cat: 'Architecture', title: 'Angular 22 Signals & HttpClient', desc: 'Primitives réactives (signal, computed, effect) couplées à HttpClient et un Functional HttpInterceptor pour injecter le Bearer JWT sans fuite mémoire.', code: `notes = signal<Note[]>([]);\nhighCount = computed(() => this.notes().filter(n => n.level === 'HIGH').length);`, pitch: '« Les Signals d\'Angular 22 simplifient la gestion d\'état réactive et éliminent les fuites mémoire liées aux subscriptions manuelles. »' },
+            { id: 'cors', cat: 'API & Sécurité', title: 'CORS (CorsConfig)', desc: 'CorsConfig côté Spring Boot autorise explicitement l\'origine Angular (http://localhost:4200) et le header Authorization vers le port 8082.', code: `registry.addMapping("/api/**")\n  .allowedOrigins("http://localhost:4200")\n  .allowedMethods("GET","POST","PUT","DELETE");`, pitch: '« Je configure CORS de manière restrictive sur l\'origine exacte du front plutôt que d\'ouvrir * en production. »' },
             { id: 'controller', cat: 'API & Sécurité', title: '@RestController & NoteController', desc: 'Point d\'entrée HTTP qui expose les routes /api/notes, désérialise le JSON en DTO et délègue la logique métier au service.', code: `@RestController\n@RequestMapping("/api/notes")\npublic class NoteController { ... }`, pitch: '« Mon contrôleur reste fin (thin controller) : il ne fait que valider, déléguer au service et retourner un ResponseEntity. »' },
             { id: 'valid', cat: 'API & Sécurité', title: '@Valid & Bean Validation', desc: 'Déclenche automatiquement les vérifications Jakarta (@NotBlank, @Size, @NotNull) sur le DTO avant d\'exécuter le contrôleur.', code: `@PostMapping\npublic ResponseEntity<HttpResponse<NoteResponse>> create(@Valid @RequestBody NoteRequest req)`, pitch: '« @Valid garantit le principe Fail-Fast : aucune donnée invalide n\'atteint ma couche métier ou ma base. »' },
             { id: 'service', cat: 'Spring & JPA', title: '@Service, @Slf4j & Observabilité', desc: 'NoteServiceImpl porte la logique métier et utilise Lombok @Slf4j pour tracer les accès SQL, les Cache HIT/MISS et les erreurs métier.', code: `@Slf4j\n@Service\npublic class NoteServiceImpl {\n  // log.info("CACHE MISS sur {}", key);\n}`, pitch: '« Des logs structurés avec @Slf4j facilitent le diagnostic en production avec ELK ou Grafana Loki. »' },
@@ -2186,7 +2494,7 @@
             const cats = ['ALL', 'Architecture', 'Cache & Redis', 'Spring & JPA', 'API & Sécurité', 'IA & Cloud'];
             document.getElementById('glossaryCategoryPills').innerHTML = cats.map(c => `
                 <button onclick="activeGlossaryCat='${c}'; renderGlossary();" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${activeGlossaryCat === c ? 'bg-indigo-600 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">
-                    ${c === 'ALL' ? 'Tous (19)' : escapeHtml(c)}
+                    ${c === 'ALL' ? `Tous (${GLOSSARY_TERMS.length})` : escapeHtml(c)}
                 </button>
             `).join('');
 
@@ -2679,14 +2987,14 @@ export class NoteListComponent {
             { cat: 'Redis & Résilience', q: 'Que se passe-t-il si votre serveur Redis tombe en panne en production ?', a: 'Par défaut, Spring lève une RedisConnectionFailureException qui renvoie une erreur 500. Pour éviter cela, j\'implémente un CacheErrorHandler personnalisé qui loggue l\'erreur et laisse l\'application basculer sur la base SQL.', bonus: 'Ajoutez un Circuit Breaker (Resilience4j) pour ne pas attendre le timeout réseau Redis à chaque requête.' },
             { cat: 'Redis & Résilience', q: 'Pourquoi utiliser GenericJackson2JsonRedisSerializer au lieu du sérialiseur par défaut ?', a: 'Le sérialiseur par défaut (JDK) produit du binaire illisible, impose Serializable sur toutes les classes et casse facilement lors des refactorings. Jackson produit du JSON lisible et interopérable.', bonus: 'Parlez de la gestion de LocalDateTime avec JavaTimeModule dans l\'ObjectMapper.' },
             { cat: 'JPA, DTOs & API', q: 'Pourquoi ne jamais exposer directement une entité JPA dans un @RestController ?', a: 'Pour éviter les failles de Mass Assignment, les fuites de champs internes (mots de passe, clés primaires), les boucles de sérialisation Jackson et les LazyInitializationException.', bonus: 'Utilisez des Java Records immuables pour les DTOs NoteRequest et NoteResponse.' },
-            { cat: 'Architecture & Spring', q: 'Comment gérez-vous les erreurs HTTP (400, 404, 500) de façon uniforme ?', a: 'Avec une classe annotée @RestControllerAdvice qui intercepte MethodArgumentNotValidException (400) et les exceptions métier comme NoteNotFoundException (404) pour retourner un objet HttpResponse standardisé.', bonus: 'Mentionnez le standard RFC 7807 (ProblemDetail) natif dans Spring Boot 3.' },
+            { cat: 'Architecture & Spring', q: 'Comment intégrez-vous Keycloak avec Spring Boot 3 et Angular 22 ?', a: 'Angular authentifie l\'utilisateur auprès de Keycloak via OIDC + PKCE et envoie le JWT dans le header Authorization: Bearer. Spring Boot agit en OAuth2 Resource Server stateless, vérifie la signature RS256 via JWKS et mappe realm_access.roles avec un JwtAuthConverter pour @PreAuthorize.', bonus: 'Précisez que les anciens adapters keycloak-spring-boot-starter sont dépréciés au profit de spring-boot-starter-oauth2-resource-server.' },
             { cat: 'JPA, DTOs & API', q: 'Pourquoi utiliser un UUID public en plus d\'un Long id en base de données ?', a: 'Le Long auto-incrémenté optimise les index B-Tree et les jointures SQL, tandis que l\'UUID exposé dans les URLs REST empêche les attaquants de deviner le nombre d\'enregistrements ou de scraper l\'API (IDOR).', bonus: 'Mentionnez UUIDv7 qui est triable chronologiquement et évite la fragmentation d\'index.' },
             { cat: 'JPA, DTOs & API', q: 'Qu\'est-ce que le Soft Delete et quel est son principal inconvénient ?', a: 'Le Soft Delete consiste à renseigner une colonne deleted_at au lieu de supprimer physiquement la ligne. Il permet l\'audit et la restauration, mais oblige à filtrer deleted_at IS NULL sur toutes les requêtes et complique les contraintes UNIQUE.', bonus: 'Hibernate 6 propose @SQLDelete et @SQLRestriction("deleted_at IS NULL") pour automatiser ce filtrage.' },
             { cat: 'JPA, DTOs & API', q: 'Pourquoi utiliser Pageable sur GET /api/notes ?', a: 'Pour borner la mémoire consommée par la JVM et limiter la taille des payloads JSON envoyés au frontend Angular, en ne chargeant que la page demandée (LIMIT / OFFSET).', bonus: 'Pour de très gros volumes, mentionnez la pagination par curseur (Keyset Pagination) plus rapide que OFFSET.' },
             { cat: 'Angular & Frontend', q: 'Quel est l\'avantage des Signals dans Angular 22 par rapport à RxJS ?', a: 'Les Signals offrent une réactivité synchrone, sans fuite mémoire (pas de unsubscribe), et permettent à Angular de cibler précisément les vues à mettre à jour sans Zone.js (Zoneless).', bonus: 'RxJS reste idéal pour les flux asynchrones complexes (debounceTime, switchMap sur la recherche HTTP).' },
             { cat: 'IA & Cloud', q: 'Quel est le rôle de Spring Cloud Gateway et d\'Eureka ?', a: 'Gateway est le point d\'entrée unique (routage, sécurité JWT, rate limiting, CORS) et Eureka est l\'annuaire de services qui permet à la Gateway de trouver dynamiquement les instances disponibles.', bonus: 'En environnement Kubernetes, le Service Discovery natif K8s remplace souvent Eureka.' },
             { cat: 'IA & Cloud', q: 'À quoi sert MCP (Model Context Protocol) dans un microservice Spring Boot ?', a: 'MCP permet d\'exposer des méthodes métier (@Tool) selon un protocole standardisé JSON-RPC 2.0 pour que des agents IA puissent interagir avec le microservice de manière contrôlée.', bonus: 'Les appels MCP réutilisent exactement les mêmes couches de validation, sécurité et cache Redis.' },
-            { cat: 'Architecture & Spring', q: 'Que faut-il changer pour passer ce prototype H2 en production ?', a: 'Remplacer H2 par PostgreSQL avec Flyway pour les migrations, sécuriser les endpoints avec Spring Security (JWT/OAuth2), activer Actuator/Prometheus et conteneuriser avec Docker.', bonus: 'Ajouter des tests d\'intégration avec Testcontainers (vrai Postgres + vrai Redis).' }
+            { cat: 'Architecture & Spring', q: 'Que faut-il changer pour passer ce prototype H2 en production ?', a: 'Remplacer H2 par PostgreSQL avec Flyway pour les migrations, sécuriser les endpoints avec Keycloak (JWT/OAuth2), activer Actuator/Prometheus et conteneuriser avec Docker.', bonus: 'Ajouter des tests d\'intégration avec Testcontainers (vrai Postgres + vrai Redis).' }
         ];
 
         let activeInterviewCat = 'ALL';
@@ -2743,9 +3051,9 @@ export class NoteListComponent {
             },
             {
                 phase: '2. Sécurité & Conformité',
-                badge: 'Spring Security + JWT',
+                badge: 'Keycloak + JWT',
                 items: [
-                    { id: 'r5', text: 'Ajouter Spring Security OAuth2 Resource Server (JWT Bearer)' },
+                    { id: 'r5', text: 'Connecter Keycloak + Spring Security OAuth2 Resource Server (JWT RS256)' },
                     { id: 'r6', text: 'Restreindre CorsConfig aux domaines HTTPS de production' },
                     { id: 'r7', text: 'Externaliser tous les secrets (mot de passe BDD/Redis) via Vault ou ENV' },
                     { id: 'r8', text: 'Activer le Rate Limiting sur Spring Cloud Gateway' }
@@ -2823,14 +3131,14 @@ export class NoteListComponent {
             renderRoadmap();
 
             addLog('INFO', 'NoteApplication', 'Started NoteApplication in 1.84 seconds (Spring Boot 3.4 + Java 21)');
-            addLog('INFO', 'H2Console', 'H2 console available at /h2-console — Database: jdbc:h2:mem:Db_notes');
+            addLog('SEC', 'KeycloakConfig', 'OAuth2 Resource Server initialisé — JWKS: http://localhost:8080/realms/note-realm/protocol/openid-connect/certs');
             addLog('REDIS', 'RedisConfig', 'RedisCacheManager initialisé (TTL=60s, Serializer=Jackson JSON, Fallback=ACTIF)');
 
             renderJsonResponse(200, 'OK', {
                 timeStamp: nowFormatted(),
                 statusCode: 200,
                 status: 'OK',
-                message: 'Microservice Note prêt — 3 notes initialisées dans H2',
+                message: 'Microservice Note prêt — Keycloak (ROLE_ADMIN) + Redis + H2 actifs',
                 data: { notesCount: notesDb.length }
             });
         };
