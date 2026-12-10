@@ -459,10 +459,18 @@
 
     <!-- ==================== TAB 3: PITFALLS & FIXES ==================== -->
     <main id="view-pitfalls" class="hidden max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 flex-1 flex flex-col gap-5">
-        <section class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-            <span class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800">Anti-Patterns &amp; Bonnes Pratiques</span>
-            <h2 class="text-lg font-extrabold text-slate-900 mt-1">Les 7 Pièges Classiques en Production (Spring Boot + Redis + JPA + Angular)</h2>
-            <p class="text-xs text-slate-500 mt-0.5">Maîtriser ces pièges fait immédiatement la différence entre un profil Junior et un profil Confirmé/Senior en entretien technique.</p>
+        <section class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col gap-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800">Anti-Patterns &amp; Bonnes Pratiques</span>
+                    <h2 class="text-lg font-extrabold text-slate-900 mt-1">Les 7 Pièges Classiques en Production (Spring Boot + Redis + JPA + Angular)</h2>
+                    <p class="text-xs text-slate-500 mt-0.5">Cliquez sur <strong>« Voir la correction dans le code »</strong> sur n'importe quel piège pour ouvrir le comparatif Avant / Après complet en pop-up.</p>
+                </div>
+                <span class="text-[11px] mono font-bold px-3 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
+                    7 Corrections Production-Ready
+                </span>
+            </div>
+            <div id="pitfallsCategoryPills" class="flex flex-wrap gap-1.5"></div>
         </section>
 
         <section id="pitfallsGrid" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></section>
@@ -533,6 +541,83 @@
         </div>
     </div>
 
+    <!-- ==================== PITFALL CODE FIX MODAL (POP-UP) ==================== -->
+    <div id="pitfallCodeModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5" onclick="if(event.target === this) closePitfallModal()">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-4xl w-full max-h-[92vh] flex flex-col overflow-hidden animate-fade-up">
+            <!-- Modal Header -->
+            <div class="px-5 py-4 bg-slate-50 border-b border-slate-200 flex items-start justify-between gap-3 shrink-0">
+                <div class="space-y-1.5">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span id="pmNumberBadge" class="text-[10px] mono font-extrabold px-2.5 py-0.5 rounded-full bg-slate-900 text-white">PIÈGE #1 / 7</span>
+                        <span id="pmTechBadge" class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800">Spring AOP / Redis</span>
+                        <span id="pmSeverityBadge" class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700">Critique</span>
+                    </div>
+                    <h3 id="pmTitle" class="text-sm sm:text-base font-extrabold text-slate-900 leading-snug">Titre du piège</h3>
+                    <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">FICHIERS CONCERNÉS :</span>
+                        <div id="pmFilesList" class="flex flex-wrap gap-1.5"></div>
+                    </div>
+                </div>
+                <button onclick="closePitfallModal()" class="px-3 py-1.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold transition shrink-0">
+                    ✕ Fermer
+                </button>
+            </div>
+
+            <!-- Modal Scrollable Body -->
+            <div class="p-5 overflow-y-auto flex-1 space-y-4">
+                <!-- Block 1: Problematic Code (Before) -->
+                <div class="rounded-2xl border-2 border-rose-300 bg-slate-950 overflow-hidden shadow-sm">
+                    <div class="px-4 py-2.5 bg-rose-950/80 border-b border-rose-800/70 flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-xs font-extrabold text-rose-200 flex items-center gap-1.5">
+                            ❌ Code problématique (Avant — À éviter)
+                        </span>
+                        <span id="pmBadFile" class="mono text-[11px] text-rose-300 font-semibold">NoteServiceImpl.java</span>
+                    </div>
+                    <pre class="p-4 text-rose-200 mono text-[11.5px] leading-relaxed overflow-x-auto"><code id="pmBadCode"></code></pre>
+                </div>
+
+                <!-- Block 2: Fixed Code (After) -->
+                <div class="rounded-2xl border-2 border-emerald-400 bg-slate-950 overflow-hidden shadow-sm">
+                    <div class="px-4 py-2.5 bg-emerald-950/80 border-b border-emerald-800/70 flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-xs font-extrabold text-emerald-200 flex items-center gap-1.5">
+                            ✅ Code corrigé (Après — Production Ready)
+                        </span>
+                        <div class="flex items-center gap-2">
+                            <span id="pmGoodFile" class="mono text-[11px] text-emerald-300 font-semibold">NoteServiceImpl.java</span>
+                            <button id="pmCopyFixBtn" onclick="copyCurrentPitfallFix(this)" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold transition">
+                                📋 Copier le fix
+                            </button>
+                        </div>
+                    </div>
+                    <pre class="p-4 text-emerald-300 mono text-[11.5px] leading-relaxed overflow-x-auto"><code id="pmGoodCode"></code></pre>
+                </div>
+
+                <!-- Pedagogical Box -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <div class="bg-indigo-50/80 border border-indigo-200 rounded-xl p-3.5 text-xs text-slate-700 leading-relaxed">
+                        <strong class="text-indigo-900 block mb-1">💡 Pourquoi ça corrige le problème :</strong>
+                        <span id="pmWhy"></span>
+                    </div>
+                    <div class="bg-emerald-50/80 border border-emerald-200 rounded-xl p-3.5 text-xs text-emerald-950 leading-relaxed">
+                        <strong class="text-emerald-900 block mb-1">🎤 Phrase prête pour l'entretien :</strong>
+                        <span id="pmPitch"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modal Footer Navigation -->
+            <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2 shrink-0">
+                <button id="pmPrevBtn" onclick="navigatePitfallModal(-1)" class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-bold transition disabled:opacity-40">
+                    ← Piège précédent
+                </button>
+                <span id="pmFooterCounter" class="mono text-[11px] font-bold text-slate-500">1 / 7</span>
+                <button id="pmNextBtn" onclick="navigatePitfallModal(1)" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition disabled:opacity-40">
+                    Piège suivant →
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- ==================== TOAST NOTIFICATION ==================== -->
     <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
@@ -582,12 +667,53 @@
             }
         }
 
-        function loadStorageSafe(key, fallback) {
+        function copyToClipboard(text, btnEl) {
+            const markCopied = () => {
+                if (!btnEl) return;
+                const orig = btnEl.dataset.origLabel || btnEl.textContent;
+                btnEl.dataset.origLabel = orig;
+                btnEl.textContent = '✓ Copié !';
+                setTimeout(() => {
+                    btnEl.textContent = orig;
+                }, 1800);
+            };
+
+            const fallback = () => {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.setAttribute('readonly', '');
+                ta.style.position = 'fixed';
+                ta.style.top = '-9999px';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                try {
+                    const ok = document.execCommand('copy');
+                    if (ok) {
+                        markCopied();
+                        showToast('Code corrigé copié dans le presse-papiers !', 'success');
+                    } else {
+                        showToast('Copie impossible dans ce navigateur.', 'error');
+                    }
+                } catch (err) {
+                    showToast('Copie bloquée par le navigateur.', 'error');
+                }
+                document.body.removeChild(ta);
+            };
+
             try {
-                const raw = window.localStorage.getItem(key);
-                return raw ? JSON.parse(raw) : fallback;
+                if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+                    navigator.clipboard.writeText(text)
+                        .then(() => {
+                            markCopied();
+                            showToast('Code corrigé copié dans le presse-papiers !', 'success');
+                        })
+                        .catch(() => fallback());
+                } else {
+                    fallback();
+                }
             } catch (e) {
-                return fallback;
+                fallback();
             }
         }
 
@@ -596,6 +722,15 @@
                 window.localStorage.setItem(key, JSON.stringify(value));
             } catch (e) {
                 // Ignoré en mode iframe sandboxé sans localStorage
+            }
+        }
+
+        function loadStorageSafe(key, fallback) {
+            try {
+                const raw = window.localStorage.getItem(key);
+                return raw ? JSON.parse(raw) : fallback;
+            } catch (e) {
+                return fallback;
             }
         }
 
@@ -614,10 +749,38 @@
         }
 
         // =========================================================================
-        // 2. APPLICATION STATE & SEED DATA
+        // 2. APPLICATION STATE
         // =========================================================================
+        let notesDb = [
+            {
+                code: generateUUID(),
+                title: 'Configurer CacheErrorHandler Redis',
+                description: 'Assurer un fallback transparent sur H2 lorsque le serveur Redis (:6379) est hors ligne.',
+                level: 'HIGH',
+                createdAt: nowFormatted(),
+                deletedAt: null
+            },
+            {
+                code: generateUUID(),
+                title: 'Sécuriser les DTOs avec @Valid',
+                description: 'Valider NoteRequest via @NotBlank et @Size(min=3) et renvoyer un 400 structuré.',
+                level: 'MEDIUM',
+                createdAt: nowFormatted(),
+                deletedAt: null
+            },
+            {
+                code: generateUUID(),
+                title: 'Connecter Angular 22 avec Signals',
+                description: 'Utiliser HttpClient + toSignal() pour consommer GET /api/notes sans fuite mémoire.',
+                level: 'LOW',
+                createdAt: nowFormatted(),
+                deletedAt: null
+            }
+        ];
+
         let redisOnline = true;
         let redisFormatJson = true;
+        const redisCache = new Map();
         let currentFilterLevel = 'ALL';
         let currentSearchKeyword = '';
         let viewTrash = false;
@@ -626,38 +789,8 @@
         let editingNoteCode = null;
         let lastJsonPayload = {};
 
-        // Redis Cache: Map<key, { value, ttl }> (ttl in seconds, decremented every 1s)
-        const redisCache = new Map();
-
-        let notesDb = [
-            {
-                code: '7a9e1c40-8b2f-4d1a-9c3e-1f5a2b8c9d01',
-                title: 'Configurer Redis CacheManager',
-                description: 'Définir un TTL de 60s et GenericJackson2JsonRedisSerializer pour éviter le binaire JDK.',
-                level: 'HIGH',
-                createdAt: '2026-12-05 09:15:00',
-                deletedAt: null
-            },
-            {
-                code: '3b8d2f11-4c9a-4e7b-8a1d-6e2f9c4b5a02',
-                title: 'Implémenter CacheErrorHandler',
-                description: 'Garantir le fallback automatique vers H2/PostgreSQL si le serveur Redis est indisponible.',
-                level: 'MEDIUM',
-                createdAt: '2026-12-05 10:30:00',
-                deletedAt: null
-            },
-            {
-                code: '9f4c7e22-1d6b-4a8c-b5e0-3d7a8f1c2e03',
-                title: 'Connecter Angular 22 Signals',
-                description: 'Consommer HttpResponse<NoteResponse> via HttpClient sur le port 8082 avec CorsConfig.',
-                level: 'LOW',
-                createdAt: '2026-12-05 11:45:00',
-                deletedAt: null
-            }
-        ];
-
         // =========================================================================
-        // 3. NAVIGATION, TOASTS, LOGS & PIPELINE
+        // 3. TAB NAVIGATION & UI HELPERS
         // =========================================================================
         function switchTab(tabName) {
             const tabs = ['simulator', 'glossary', 'pitfalls', 'interview', 'roadmap'];
@@ -2096,73 +2229,447 @@
         }
 
         // =========================================================================
-        // 9. TAB 3: PITFALLS & FIXES (7 PITFALLS)
+        // 9. TAB 3: PITFALLS & FIXES (7 PRODUCTION PITFALLS + POP-UP CODE MODAL)
         // =========================================================================
         const PITFALLS = [
             {
-                title: '1. Self-Invocation qui contourne @Cacheable',
-                bad: `public List<Note> getDashboard() {\n  return this.getAllNotes(); // ❌ Contourne le proxy AOP !\n}`,
-                good: `// ✅ Injecter le bean ou déplacer dans un autre @Service\nreturn noteCacheService.getAllNotes();`,
-                why: 'Spring utilise des proxys AOP pour @Cacheable et @Transactional. Un appel interne via this.methode() ne passe pas par le proxy.'
+                id: 1,
+                cat: 'Redis & Cache',
+                tech: 'Spring AOP / Redis',
+                severity: 'Critique',
+                title: 'Self-Invocation de @Cacheable dans la même classe',
+                badSummary: 'Appeler this.getAllNotes() depuis une autre méthode du même @Service contourne le proxy AOP de Spring : Redis n\'est jamais consulté.',
+                goodSummary: 'Extraire la méthode cachée dans un bean dédié (NoteCacheService) ou injecter le proxy pour passer obligatoirement par l\'intercepteur AOP.',
+                files: ['com/notes/service/NoteServiceImpl.java', 'com/notes/service/NoteCacheService.java'],
+                badFile: 'NoteServiceImpl.java (Avant)',
+                badCode: `@Service
+public class NoteServiceImpl {
+
+    public DashboardDto getDashboard() {
+        // ❌ PIÈGE : appel direct via this. -> contourne le proxy AOP !
+        // @Cacheable est totalement ignoré, H2 est interrogé à chaque fois.
+        List<NoteResponse> notes = this.getAllActiveNotes();
+        return new DashboardDto(notes.size(), notes);
+    }
+
+    @Cacheable(value = "notes", key = "'all'")
+    public List<NoteResponse> getAllActiveNotes() {
+        return noteRepository.findByDeletedAtIsNull()
+            .stream().map(noteMapper::toResponse).toList();
+    }
+}`,
+                goodFile: 'NoteCacheService.java & NoteServiceImpl.java (Après)',
+                goodCode: `@Service
+@RequiredArgsConstructor
+public class NoteCacheService {
+    private final NoteRepository noteRepository;
+    private final NoteMapper noteMapper;
+
+    @Cacheable(value = "notes", key = "'all'")
+    public List<NoteResponse> getAllActiveNotes() {
+        return noteRepository.findByDeletedAtIsNull()
+            .stream().map(noteMapper::toResponse).toList();
+    }
+}
+
+@Service
+@RequiredArgsConstructor
+public class NoteServiceImpl {
+    private final NoteCacheService noteCacheService;
+
+    public DashboardDto getDashboard() {
+        // ✅ FIX : appel via le bean injecté -> passe par le proxy AOP Spring !
+        List<NoteResponse> notes = noteCacheService.getAllActiveNotes();
+        return new DashboardDto(notes.size(), notes);
+    }
+}`,
+                why: 'Spring implémente @Cacheable (comme @Transactional) via un proxy dynamique autour du bean. Un appel interne this.methode() reste à l\'intérieur de l\'objet cible et ne traverse jamais le proxy.',
+                pitch: '« Pour éviter la self-invocation qui désactive silencieusement @Cacheable, je sépare les méthodes cachées dans un bean dédié afin de garantir le passage par le proxy AOP. »'
             },
             {
-                title: '2. Sérialisation binaire JDK par défaut dans Redis',
-                bad: `// Par défaut : JdkSerializationRedisSerializer\n// Clés illisibles \\xac\\xed\\x00\\x05 + Serializable obligatoire`,
-                good: `.serializeValuesWith(SerializationPair.fromSerializer(\n  new GenericJackson2JsonRedisSerializer()))`,
-                why: 'Le JSON est lisible dans redis-cli, indépendant de la version de Java et ne nécessite pas d\'implémenter Serializable.'
+                id: 2,
+                cat: 'Redis & Cache',
+                tech: 'Spring Data Redis / Jackson',
+                severity: 'Élevé',
+                title: 'Sérialisation binaire JDK par défaut dans Redis',
+                badSummary: 'Par défaut, RedisTemplate utilise JdkSerializationRedisSerializer : clés/valeurs binaires illisibles (\\xac\\xed\\x00\\x05), Serializable obligatoire et crash sur LocalDateTime.',
+                goodSummary: 'Configurer RedisCacheConfiguration avec GenericJackson2JsonRedisSerializer doté d\'un ObjectMapper enregistrant JavaTimeModule.',
+                files: ['com/notes/config/RedisConfig.java'],
+                badFile: 'RedisConfig.java (Avant — Défaut Spring)',
+                badCode: `@Configuration
+@EnableCaching
+public class RedisConfig {
+    // ❌ PIÈGE : aucune RedisCacheConfiguration personnalisée.
+    // Spring utilise JdkSerializationRedisSerializer par défaut :
+    // - Valeurs binaires illisibles dans redis-cli (\\xac\\xed\\x00\\x05sr...)
+    // - NotSerializableException si NoteResponse n'implémente pas Serializable
+    // - Casse dès qu'un champ du DTO est renommé
+}`,
+                goodFile: 'RedisConfig.java (Après — Jackson JSON + JavaTimeModule)',
+                goodCode: `@Configuration
+@EnableCaching
+public class RedisConfig {
+
+    @Bean
+    public RedisCacheConfiguration redisCacheConfiguration() {
+        ObjectMapper mapper = new ObjectMapper();
+        mapper.registerModule(new JavaTimeModule());
+        mapper.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
+        mapper.activateDefaultTyping(
+            LaissezFaireSubTypeValidator.instance,
+            ObjectMapper.DefaultTyping.NON_FINAL
+        );
+
+        return RedisCacheConfiguration.defaultCacheConfig()
+            .entryTtl(Duration.ofSeconds(60))
+            .disableCachingNullValues()
+            .serializeKeysWith(SerializationPair.fromSerializer(new StringRedisSerializer()))
+            .serializeValuesWith(SerializationPair.fromSerializer(
+                new GenericJackson2JsonRedisSerializer(mapper)
+            ));
+    }
+}`,
+                why: 'GenericJackson2JsonRedisSerializer stocke du JSON propre, inspectable avec redis-cli, indépendant du serialVersionUID Java et parfaitement compatible avec LocalDateTime grâce à JavaTimeModule.',
+                pitch: '« Je remplace toujours la sérialisation JDK par défaut par GenericJackson2JsonRedisSerializer avec JavaTimeModule pour garder un cache lisible, robuste aux refactorings et sans Serializable. »'
             },
             {
-                title: '3. Panne Redis qui fait crasher toute l\'API (500)',
-                bad: `// Aucun CacheErrorHandler configuré\n// Redis OFF => RedisConnectionFailureException (500)`,
-                good: `// ✅ Implémenter CachingConfigurer + SimpleCacheErrorHandler\n// Log WARN et fallback automatique sur la BDD`,
-                why: 'Un cache doit améliorer la latence, jamais devenir un Single Point of Failure.'
+                id: 3,
+                cat: 'Redis & Cache',
+                tech: 'Résilience / Spring Cache',
+                severity: 'Critique',
+                title: 'Panne Redis qui fait crasher tout le microservice (500)',
+                badSummary: 'Sans CacheErrorHandler, la moindre coupure réseau vers Redis (:6379) lève RedisConnectionFailureException et renvoie une erreur 500 sur tous les GET.',
+                goodSummary: 'Implémenter CachingConfigurer et surcharger errorHandler() pour logguer en WARN et basculer automatiquement sur H2 / PostgreSQL.',
+                files: ['com/notes/config/RedisConfig.java', 'src/main/resources/application.properties'],
+                badFile: 'RedisConfig.java (Avant)',
+                badCode: `@Configuration
+@EnableCaching
+public class RedisConfig {
+    // ❌ PIÈGE : pas de CacheErrorHandler.
+    // Si le conteneur Redis redémarre ou tombe :
+    // GET /api/notes -> RedisConnectionFailureException -> HTTP 500 !
+    // Le cache devient un Single Point of Failure (SPOF).
+}`,
+                goodFile: 'RedisConfig.java (Après — Fallback transparent sur BDD)',
+                goodCode: `@Slf4j
+@Configuration
+@EnableCaching
+public class RedisConfig implements CachingConfigurer {
+
+    @Override
+    public CacheErrorHandler errorHandler() {
+        return new SimpleCacheErrorHandler() {
+            @Override
+            public void handleCacheGetError(RuntimeException ex, Cache cache, Object key) {
+                log.warn("[FALLBACK BDD] Redis GET KO (cache={}, key={}) : {}",
+                    cache.getName(), key, ex.getMessage());
+            }
+
+            @Override
+            public void handleCachePutError(RuntimeException ex, Cache cache, Object key, Object val) {
+                log.warn("[FALLBACK BDD] Redis PUT KO (key={}) : {}", key, ex.getMessage());
+            }
+
+            @Override
+            public void handleCacheEvictError(RuntimeException ex, Cache cache, Object key) {
+                log.warn("[FALLBACK BDD] Redis EVICT KO (key={}) : {}", key, ex.getMessage());
+            }
+        };
+    }
+}`,
+                why: 'En interceptant handleCacheGetError sans relancer l\'exception, Spring traite l\'erreur comme un Cache Miss et exécute directement la requête JPA vers H2/PostgreSQL sans impacter l\'utilisateur.',
+                pitch: '« Un cache ne doit jamais être un Single Point of Failure : mon CacheErrorHandler absorbe les pannes Redis et garantit une disponibilité de 100% par fallback SQL. »'
             },
             {
-                title: '4. Exposer directement les entités JPA (@Entity)',
-                bad: `@GetMapping\npublic List<NoteEntity> getAll() { ... } // ❌`,
-                good: `@GetMapping\npublic Page<NoteResponse> getAll(Pageable p) { ... } // ✅`,
-                why: 'Exposer une entité provoque des boucles JSON infinies, des LazyInitializationException et des failles de Mass Assignment.'
+                id: 4,
+                cat: 'Spring & JPA',
+                tech: 'Spring MVC / JPA / Sécurité',
+                severity: 'Critique',
+                title: 'Exposer les entités JPA (@Entity) directement dans le RestController',
+                badSummary: 'Retourner ou accepter @Entity Note expose la clé primaire interne Long id, ouvre une faille Mass Assignment et provoque des LazyInitializationException.',
+                goodSummary: 'Utiliser des DTOs Java record immuables (NoteRequest / NoteResponse) avec NoteMapper et exposer uniquement un UUID métier public.',
+                files: ['com/notes/controller/NoteController.java', 'com/notes/dto/NoteRequest.java', 'com/notes/dto/NoteResponse.java'],
+                badFile: 'NoteController.java (Avant — Entité exposée)',
+                badCode: `@RestController
+@RequestMapping("/api/notes")
+public class NoteController {
+
+    // ❌ PIÈGE : Entité JPA directement en entrée et en sortie !
+    // 1. Mass Assignment : un attaquant peut envoyer {"id": 1, "deletedAt": null}
+    // 2. Expose Long id séquentiel (faille IDOR)
+    // 3. LazyInitializationException lors de la sérialisation Jackson
+    @PostMapping
+    public Note create(@RequestBody Note noteEntity) {
+        return noteRepository.save(noteEntity);
+    }
+}`,
+                goodFile: 'NoteRequest.java, NoteResponse.java & NoteController.java (Après)',
+                goodCode: `public record NoteRequest(
+    @NotBlank @Size(min = 3, max = 100) String title,
+    @NotBlank String description,
+    @NotNull Level level
+) {}
+
+public record NoteResponse(
+    UUID code, String title, String description, Level level, LocalDateTime createdAt
+) {}
+
+@RestController
+@RequestMapping("/api/notes")
+@RequiredArgsConstructor
+public class NoteController {
+    private final NoteService noteService;
+
+    @PostMapping
+    public ResponseEntity<HttpResponse<NoteResponse>> create(
+            @Valid @RequestBody NoteRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED)
+            .body(noteService.create(request));
+    }
+}`,
+                why: 'Les Java Records DTO isolent le contrat REST du modèle relationnel : seuls les champs explicitement autorisés entrent et sortent, et l\'UUID protège contre l\'énumération séquentielle.',
+                pitch: '« Je n\'expose jamais mes @Entity dans mes contrôleurs : j\'utilise des Java Records comme DTOs avec @Valid et un UUID public pour éliminer le Mass Assignment et les failles IDOR. »'
             },
             {
-                title: '5. findAll() sans pagination en production',
-                bad: `noteRepository.findAll(); // ❌ Charge 500 000 lignes en RAM`,
-                good: `noteRepository.findByDeletedAtIsNull(PageRequest.of(0, 20)); // ✅`,
-                why: 'Un findAll() non borné sature la bande passante réseau et provoque un OutOfMemoryError sur la JVM.'
+                id: 5,
+                cat: 'Spring & JPA',
+                tech: 'Spring Data JPA / Performance',
+                severity: 'Critique',
+                title: 'Requêtes non paginées findAll() & problème N+1 en JPA',
+                badSummary: 'Appeler findAll() charge toute la table en RAM (OutOfMemoryError) et parcourir une relation @OneToMany déclenche 1 + N requêtes SQL.',
+                goodSummary: 'Imposer Pageable + Page<Note> sur toutes les listes et charger les associations nécessaires en 1 seule requête SQL via @EntityGraph.',
+                files: ['com/notes/repository/NoteRepository.java', 'com/notes/controller/NoteController.java'],
+                badFile: 'NoteRepository.java (Avant — Non borné & N+1)',
+                badCode: `public interface NoteRepository extends JpaRepository<Note, Long> {
+    // ❌ PIÈGE 1 : charge 500 000 lignes en mémoire JVM -> OutOfMemoryError
+    List<Note> findByDeletedAtIsNull();
+}
+
+// ❌ PIÈGE 2 (N+1) : dans le service, 1 requête pour les notes
+// + N requêtes SQL supplémentaires pour charger note.getTags() !`,
+                goodFile: 'NoteRepository.java & NoteController.java (Après — Pageable + @EntityGraph)',
+                goodCode: `public interface NoteRepository extends JpaRepository<Note, Long> {
+
+    // ✅ FIX : pagination SQL (LIMIT/OFFSET) + 1 seule jointure LEFT JOIN pour tags
+    @EntityGraph(attributePaths = {"tags"})
+    Page<Note> findByDeletedAtIsNull(Pageable pageable);
+}
+
+@GetMapping
+public ResponseEntity<HttpResponse<Page<NoteResponse>>> getAll(
+        @PageableDefault(size = 20, sort = "createdAt", direction = Sort.Direction.DESC)
+        Pageable pageable) {
+    return ResponseEntity.ok(HttpResponse.ok(noteService.getAll(pageable)));
+}`,
+                why: 'Pageable borne strictement la mémoire JVM et la taille du JSON, tandis que @EntityGraph remplace N+1 requêtes SQL par une seule jointure optimisée.',
+                pitch: '« En production, je bannis findAll() au profit de Pageable avec @PageableDefault, et j\'utilise @EntityGraph pour éliminer les problèmes de requêtes N+1. »'
             },
             {
-                title: '6. CORS bloqué entre Angular (:4200) et Spring (:8082)',
-                bad: `// Erreur navigateur : Access-Control-Allow-Origin missing`,
-                good: `registry.addMapping("/api/**")\n  .allowedOrigins("http://localhost:4200");`,
-                why: 'Les ports 4200 et 8082 sont deux origines distinctes ; le navigateur bloque les requêtes sans en-têtes CORS explicites.'
+                id: 6,
+                cat: 'Redis & Cache',
+                tech: 'Redis / Cohérence & Concurrence',
+                severity: 'Élevé',
+                title: 'Cache périmé & Cache Stampede après écriture POST/PUT/DELETE',
+                badSummary: 'Oublier @CacheEvict laisse des données périmées pendant tout le TTL, et à l\'expiration d\'une clé très chaude, 100 threads frappent la BDD simultanément (Cache Stampede).',
+                goodSummary: 'Combiner @Caching + @CacheEvict(allEntries=true) sur les mutations, et activer @Cacheable(sync=true) avec un TTL explicite en lecture.',
+                files: ['com/notes/service/NoteServiceImpl.java'],
+                badFile: 'NoteServiceImpl.java (Avant — Données obsolètes & Stampede)',
+                badCode: `@Cacheable(value = "notes", key = "#code") // ❌ sync=false par défaut -> Stampede
+public NoteResponse getByCode(UUID code) {
+    return noteMapper.toResponse(findEntity(code));
+}
+
+// ❌ PIÈGE : pas de @CacheEvict !
+// L'utilisateur modifie une note mais GET /api/notes renvoie l'ancienne version.
+public NoteResponse update(UUID code, NoteRequest req) {
+    Note saved = noteRepository.save(updateEntity(code, req));
+    return noteMapper.toResponse(saved);
+}`,
+                goodFile: 'NoteServiceImpl.java (Après — sync=true & @Caching/@CacheEvict)',
+                goodCode: `// ✅ sync=true : 1 seul thread recharge depuis H2 en cas de Cache Miss concurrent
+@Cacheable(value = "notes", key = "#code", sync = true)
+public NoteResponse getByCode(UUID code) {
+    return noteMapper.toResponse(findEntity(code));
+}
+
+// ✅ Invalidation atomique du cache unitaire ET des listes paginées
+@Caching(evict = {
+    @CacheEvict(value = "notes", key = "#code"),
+    @CacheEvict(value = "notes", allEntries = true)
+})
+public NoteResponse update(UUID code, NoteRequest req) {
+    Note saved = noteRepository.save(updateEntity(code, req));
+    return noteMapper.toResponse(saved);
+}`,
+                why: '@CacheEvict synchronise immédiatement Redis après chaque écriture, et sync=true empêche l\'effet troupeau (Cache Stampede) lorsqu\'une clé populaire expire sous forte charge.',
+                pitch: '« J\'associe @CacheEvict sur toutes mes mutations pour éviter les données périmées, et @Cacheable(sync=true) pour protéger ma base contre le Cache Stampede. »'
             },
             {
-                title: '7. Oublier @CacheEvict sur POST / PUT / DELETE',
-                bad: `public NoteResponse create(NoteRequest r) {\n  return save(r); // ❌ Redis sert l'ancienne liste pendant 60s\n}`,
-                good: `@CacheEvict(value = "notes", allEntries = true)\npublic NoteResponse create(NoteRequest r) { ... }`,
-                why: 'Sans invalidation à l\'écriture, l\'utilisateur qui vient de créer une note ne la voit pas apparaître immédiatement.'
+                id: 7,
+                cat: 'Angular & Sécurité',
+                tech: 'Spring CORS / Angular 22 Signals',
+                severity: 'Élevé',
+                title: 'Erreurs CORS & fuites mémoire RxJS côté Angular 22',
+                badSummary: 'Un CORS manquant (ou allowedOrigins("*")) bloque Angular (:4200 → :8082), et des .subscribe() manuels sans nettoyage créent des fuites mémoire lors de la navigation.',
+                goodSummary: 'Configurer CorsConfigurationSource explicitement côté Spring Boot et utiliser toSignal() ou takeUntilDestroyed() côté Angular 22.',
+                files: ['com/notes/config/CorsConfig.java', 'frontend/src/app/notes/note-list.component.ts'],
+                badFile: 'note-list.component.ts (Avant — Fuite mémoire RxJS)',
+                badCode: `@Component({ selector: 'app-note-list', template: '...' })
+export class NoteListComponent implements OnInit {
+  notes: NoteResponse[] = [];
+
+  ngOnInit() {
+    // ❌ PIÈGE : subscribe() jamais désinscrit -> fuite mémoire !
+    // + bloqué par CORS si Spring (:8082) n'autorise pas http://localhost:4200
+    this.noteService.getAll().subscribe(res => {
+      this.notes = res.data.notes;
+    });
+  }
+}`,
+                goodFile: 'CorsConfig.java & note-list.component.ts (Après — CORS strict + Angular 22)',
+                goodCode: `// 1) Spring Boot : CorsConfig.java
+@Bean
+public CorsConfigurationSource corsConfigurationSource() {
+    CorsConfiguration cfg = new CorsConfiguration();
+    cfg.setAllowedOrigins(List.of("http://localhost:4200"));
+    cfg.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
+    cfg.setAllowedHeaders(List.of("Authorization", "Content-Type"));
+    UrlBasedCorsConfigurationSource src = new UrlBasedCorsConfigurationSource();
+    src.registerCorsConfiguration("/api/**", cfg);
+    return src;
+}
+
+// 2) Angular 22 : note-list.component.ts (Zéro fuite mémoire)
+@Component({ selector: 'app-note-list', template: '...' })
+export class NoteListComponent {
+  private readonly noteService = inject(NoteService);
+  private readonly destroyRef = inject(DestroyRef);
+
+  // ✅ toSignal() gère automatiquement l'abonnement et le nettoyage !
+  readonly notes = toSignal(this.noteService.getAll(), { initialValue: [] });
+
+  refresh() {
+    this.noteService.getAll()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe();
+  }
+}`,
+                why: 'CorsConfigurationSource autorise uniquement les origines légitimes sans ouvrir *, et toSignal() / takeUntilDestroyed() libèrent automatiquement les souscriptions RxJS à la destruction du composant.',
+                pitch: '« Je configure un CORS restrictif côté Spring Boot et j\'utilise toSignal() et takeUntilDestroyed() dans Angular 22 pour garantir zéro fuite mémoire RxJS. »'
             }
         ];
 
+        let activePitfallCat = 'ALL';
+        let activePitfallIndex = 0;
+
         function renderPitfalls() {
-            document.getElementById('pitfallsGrid').innerHTML = PITFALLS.map(p => `
-                <article class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col gap-3">
-                    <div>
-                        <h3 class="text-sm font-extrabold text-slate-900">${escapeHtml(p.title)}</h3>
-                        <p class="text-xs text-slate-600 mt-1">${escapeHtml(p.why)}</p>
-                    </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                        <div class="bg-rose-50 border border-rose-200 rounded-xl p-2.5">
-                            <span class="text-[10px] font-extrabold uppercase text-rose-700 block mb-1">❌ Le Piège</span>
-                            <pre class="mono text-[10px] text-rose-950 overflow-x-auto whitespace-pre-wrap">${escapeHtml(p.bad)}</pre>
+            const cats = ['ALL', 'Redis & Cache', 'Spring & JPA', 'Angular & Sécurité'];
+            const pillsEl = document.getElementById('pitfallsCategoryPills');
+            if (pillsEl) {
+                pillsEl.innerHTML = cats.map(c => `
+                    <button onclick="activePitfallCat='${c}'; renderPitfalls();" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${activePitfallCat === c ? 'bg-rose-600 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">
+                        ${c === 'ALL' ? 'Tous (7)' : escapeHtml(c)}
+                    </button>
+                `).join('');
+            }
+
+            const filtered = PITFALLS.filter(p => activePitfallCat === 'ALL' || p.cat === activePitfallCat);
+            document.getElementById('pitfallsGrid').innerHTML = filtered.map(p => {
+                const origIdx = PITFALLS.findIndex(item => item.id === p.id);
+                const sevClass = p.severity === 'Critique'
+                    ? 'bg-rose-100 text-rose-700 border-rose-200'
+                    : 'bg-amber-100 text-amber-800 border-amber-200';
+                return `
+                    <article class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col justify-between gap-3 hover:border-indigo-300 transition">
+                        <div class="space-y-2.5">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div class="flex flex-wrap items-center gap-1.5">
+                                    <span class="text-[10px] mono font-extrabold px-2 py-0.5 rounded-lg bg-slate-900 text-white">PIÈGE #${p.id}</span>
+                                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100">${escapeHtml(p.tech)}</span>
+                                </div>
+                                <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full border ${sevClass}">${escapeHtml(p.severity)}</span>
+                            </div>
+                            <h3 class="text-sm font-extrabold text-slate-900 leading-snug">${escapeHtml(p.title)}</h3>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                <div class="bg-rose-50 border border-rose-200 rounded-xl p-2.5">
+                                    <span class="text-[10px] font-extrabold uppercase text-rose-700 block mb-1">❌ Le Piège</span>
+                                    <p class="text-[11px] text-rose-950 leading-relaxed">${escapeHtml(p.badSummary)}</p>
+                                </div>
+                                <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5">
+                                    <span class="text-[10px] font-extrabold uppercase text-emerald-700 block mb-1">✅ La Solution Pro</span>
+                                    <p class="text-[11px] text-emerald-950 leading-relaxed">${escapeHtml(p.goodSummary)}</p>
+                                </div>
+                            </div>
                         </div>
-                        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5">
-                            <span class="text-[10px] font-extrabold uppercase text-emerald-700 block mb-1">✅ La Solution Pro</span>
-                            <pre class="mono text-[10px] text-emerald-950 overflow-x-auto whitespace-pre-wrap">${escapeHtml(p.good)}</pre>
+                        <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
+                            <span class="mono text-[10px] text-slate-400 truncate">${escapeHtml(p.files[0])}</span>
+                            <button onclick="openPitfallModal(${origIdx})" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition shrink-0">
+                                💻 Voir la correction dans le code
+                            </button>
                         </div>
-                    </div>
-                </article>
-            `).join('');
+                    </article>
+                `;
+            }).join('');
         }
+
+        function openPitfallModal(index) {
+            if (index < 0 || index >= PITFALLS.length) return;
+            activePitfallIndex = index;
+            const p = PITFALLS[index];
+
+            document.getElementById('pmNumberBadge').textContent = `PIÈGE #${p.id} / ${PITFALLS.length}`;
+            document.getElementById('pmTechBadge').textContent = p.tech;
+            const sevEl = document.getElementById('pmSeverityBadge');
+            sevEl.textContent = p.severity;
+            sevEl.className = p.severity === 'Critique'
+                ? 'text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700'
+                : 'text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800';
+
+            document.getElementById('pmTitle').textContent = p.title;
+            document.getElementById('pmFilesList').innerHTML = p.files.map(f =>
+                `<span class="mono text-[10.5px] px-2 py-0.5 rounded-lg bg-white border border-slate-200 text-slate-700">${escapeHtml(f)}</span>`
+            ).join('');
+
+            document.getElementById('pmBadFile').textContent = p.badFile;
+            document.getElementById('pmBadCode').textContent = p.badCode;
+            document.getElementById('pmGoodFile').textContent = p.goodFile;
+            document.getElementById('pmGoodCode').textContent = p.goodCode;
+            document.getElementById('pmWhy').textContent = p.why;
+            document.getElementById('pmPitch').textContent = p.pitch;
+
+            const copyBtn = document.getElementById('pmCopyFixBtn');
+            copyBtn.textContent = '📋 Copier le fix';
+
+            document.getElementById('pmFooterCounter').textContent = `${index + 1} / ${PITFALLS.length}`;
+            document.getElementById('pmPrevBtn').disabled = index === 0;
+            document.getElementById('pmNextBtn').disabled = index === PITFALLS.length - 1;
+
+            document.getElementById('pitfallCodeModal').classList.remove('hidden');
+        }
+
+        function closePitfallModal() {
+            document.getElementById('pitfallCodeModal').classList.add('hidden');
+        }
+
+        function navigatePitfallModal(delta) {
+            const next = activePitfallIndex + delta;
+            if (next >= 0 && next < PITFALLS.length) {
+                openPitfallModal(next);
+            }
+        }
+
+        function copyCurrentPitfallFix(btnEl) {
+            const p = PITFALLS[activePitfallIndex];
+            if (!p) return;
+            copyToClipboard(p.goodCode, btnEl);
+        }
+
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') {
+                closePitfallModal();
+                closeQuickTermModal();
+            }
+        });
 
         // =========================================================================
         // 10. TAB 4: INTERVIEW PREP (12 QUESTIONS)
